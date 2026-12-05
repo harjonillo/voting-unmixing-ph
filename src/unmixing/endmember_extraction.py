@@ -633,6 +633,16 @@ def mvsa(
     sub-problems described in [1], [2].  Each QP is solved with a
     Mehrotra predictor-corrector interior-point method.
 
+    Constraint: HARD abundance non-negativity, Q @ Y >= 0 on every pixel,
+    so every pixel ends up inside (or on) the estimated simplex.  There is
+    NO soft constraint: the hinge-loss step described in [1] is not
+    implemented here, and it is not in the original MATLAB code either.
+    The DemoMVSA readme calls mvsa.m "the hard constraint version" and
+    points to SISAL (Bioucas-Dias, WHISPERS 2009, arXiv:0904.4635) for a
+    soft constraint version.  Consequences: the simplex grows to enclose
+    noisy points and outliers, and nothing constrains M, so vertices can
+    leave the non-negative orthant (negative loadings).
+
     Parameters
     ----------
     Y : ndarray, shape (L, N)
@@ -678,11 +688,20 @@ def mvsa(
     References
     ----------
     [1] J. Li and J. M. Bioucas-Dias, "Minimum volume simplex analysis:
-        A fast algorithm to unmix hyperspectral data," IGARSS 2008.
-    [2] J. Li and J. M. Bioucas-Dias, "Minimum volume simplex analysis:
-        A new algorithm to unmix hyperspectral data," IEEE TGRS, 2012.
+        A fast algorithm to unmix hyperspectral data," Proc. IEEE IGARSS,
+        2008, vol. 3, pp. 250-253.  Original MVSA; solved by SQP, with an
+        optional hinge (soft) constraint step that is NOT implemented here.
+    [2] J. Li, A. Agathos, D. Zaharie, J. M. Bioucas-Dias, A. Plaza and
+        X. Li, "Minimum volume simplex analysis: A fast algorithm for
+        linear hyperspectral unmixing," IEEE Trans. Geosci. Remote Sens.,
+        vol. 53, no. 9, pp. 5067-5082, 2015.  Interior-point implementation
+        under the hard constraint Q Y >= 0, which this function follows;
+        MATLAB demo at http://www.lx.it.pt/~jun/DemoMVSA.zip.
 
-    Original MATLAB authors: Jose Bioucas-Dias & Jun Li, 2009.
+    Original MATLAB authors: Jose Bioucas-Dias & Jun Li (mvsa.m header,
+    May 2009), distributed in the DemoMVSA package for [2] (readme dated
+    May 2014), which describes it as the hard constraint version and points
+    to SISAL for a soft constraint version.
     Python translation from mvsa.m, quadProg1.m, computeAtransYinvLA.m.
     """
     Y = np.array(Y, dtype=float)

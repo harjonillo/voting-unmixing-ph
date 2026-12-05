@@ -164,7 +164,7 @@ def sidebar() -> Aside:
             H2("Data", cls="overline"),
             field("Election year", seg_group("year", "Election year")),
             # Per ballot / per vote (manifest "normalizations"); app.js fades and
-            # disables per ballot for years without a ballot count (2013/2016)
+            # disables per ballot for years without a ballot count (2013)
             # and fills the note with what the year's run divides by.
             Div(
                 Span("Normalization", cls="field-label"),

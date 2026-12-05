@@ -48,8 +48,8 @@ What it writes under ``--out`` (default ``site/data``)::
                                        normalization (the sidebar's
                                        normalization switch; NORMS). The top
                                        level holds per-ballot runs, which
-                                       2013/2016 lack (no ballot count): those
-                                       years exist only under vote_sum/.
+                                       2013 lacks (no verified ballot count):
+                                       it exists only under vote_sum/.
 
 Aggregation, matching and geo-join all go through the shared library
 (``src.aggregation``, ``src.geo``, ``src.unmixing.matching``), so the baked
@@ -77,8 +77,8 @@ configs/config_{year}.ini; rerun them after changing a year's data or its
 NMF and VCA counterparts come from the same scripts with ``--method nmf`` /
 ``--method vca`` (outputs under data/processed/<year>/{nmf,vca}/,
 data/distinctness/{nmf,vca}/, data/order_sensitivity/{nmf,vca}/), and vote-sum counterparts with
-``--normalization vote_sum`` (one more vote_sum/ level above nmf/; 2013/2016
-default to vote_sum in their configs). The NMF loadings bars also overlay the
+``--normalization vote_sum`` (one more vote_sum/ level above nmf/; 2013
+defaults to vote_sum in its config). The NMF loadings bars also overlay the
 deterministic NNDSVD-initialized run when ``scripts/run_nndsvd.py`` has
 written it next to the NMF sweep (optional; skipped silently otherwise).
 
@@ -157,8 +157,8 @@ VALUE_KINDS = ["Archetype abundance", "Dominant archetype", "Turnout"]
 WEIGHTINGS = [True, False]  # weighted by the normalization denominator / plain mean
 # Normalization families the sidebar switches between. "ballot" = each year's
 # config normalization when it divides by a ballot count (valid_ballots 2019/2022,
-# actual_voters 2025); "vote_sum" = the --normalization vote_sum runs (the only
-# runs 2013/2016 have). Units of every quantity under each: notebook 14.
+# actual_voters 2016/2025); "vote_sum" = the --normalization vote_sum runs (the
+# only runs 2013 has). Units of every quantity under each: notebook 14.
 NORMS = {
     "ballot": {"label": "Per ballot", "subdir": ""},
     "vote_sum": {"label": "Per vote", "subdir": "vote_sum"},
@@ -752,7 +752,7 @@ def build_lineage(
 def norm_config(year: str, norm: str):
     """The year's config for one normalization family, or None if the year has
     no run of that family: "ballot" needs the config's own normalization to be
-    per-ballot (2013/2016's isn't); "vote_sum" overrides it."""
+    per-ballot (2013's isn't); "vote_sum" overrides it."""
     cfg = load_config(REPO_ROOT / "configs" / f"config_{year}.ini")
     if norm == "ballot":
         return cfg if normalization(cfg) in PER_BALLOT_NORMALIZATIONS else None

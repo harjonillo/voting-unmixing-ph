@@ -23,7 +23,7 @@ Two structural limits of this source (documented, not fixed here):
 
 Column layout of the source (10 fields, unlabeled):
     1 precinct id (8 digits)         6 ballot position / sequence
-    2 contest code (senator=00399009) 7 precinct constant (~registered voters)
+    2 contest code (senator=00399009) 7 voters who actually voted
     3 candidate "SURNAME, NAME (PARTY)" 8 per-precinct constant (~total sen. votes)
     4 candidate code                 9 small per-contest integer
     5 votes for this candidate       10 transmission timestamp
@@ -87,9 +87,10 @@ def build(src: Path, out: Path, geo_lookup: Path | None = None) -> None:
     cand = list(wide.columns)
     print(f"pivoted: {wide.shape[0]:,} precincts x {len(cand)} candidates")
 
-    # per-precinct ~registered-voters proxy (col 7): constant within a precinct;
-    # take the first reading. row_max normalization does not use it — kept for
-    # reference / parity with the other years' schema.
+    # Col 7, constant within a precinct (take the first reading), is the number
+    # of voters who actually voted, not registered voters: it equals the voter
+    # count of the presidential returns in every precinct (notebook 01, section
+    # 7). It is the denominator of the per-ballot (actual_voters) runs.
     rv = df.groupby("precinct")["c7"].first()
     rv = pd.to_numeric(rv, errors="coerce").fillna(0).astype(int)
 
@@ -108,7 +109,7 @@ def build(src: Path, out: Path, geo_lookup: Path | None = None) -> None:
             out_df[c] = GEO_PLACEHOLDER
 
     out_df["CLUSTERED_PRECINCT"] = wide.index
-    out_df["information.numberOfRegisteredVoters"] = rv.reindex(out_df.index).values
+    out_df["information.numberOfActuallyVoters"] = rv.reindex(out_df.index).values
 
     # Prefix each candidate header with "N. " so preprocessing.candidate_label
     # (which strips up to the first ".") keeps names that contain a period.

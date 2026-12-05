@@ -71,8 +71,8 @@ from src.data.preprocessing import NORMALIZATIONS, preprocess_from_config
 from src.projection import density, load_or_extract, load_or_fit_umap, load_or_vca
 
 YEARS = ["2025", "2022", "2019", "2016", "2013"]
-# per-ballot runs need a ballot count, which 2013 and 2016 lack (vote_sum only)
-PER_BALLOT_YEARS = ["2025", "2022", "2019"]
+# per-ballot runs need a ballot count, which 2013 lacks (vote_sum only)
+PER_BALLOT_YEARS = ["2025", "2022", "2019", "2016"]
 METHODS = ["VCA", "MVSA", "NMF"]
 SIG = 4  # significant digits of the stored coordinates
 

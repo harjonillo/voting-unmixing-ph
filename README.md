@@ -101,17 +101,36 @@ change. `site/` is generated (gitignored) and rebuilt in CI from the committed
 
 ## Notebooks
 
+Every notebook runs on all five elections (2013, 2016, 2019, 2022, 2025), each
+from its own `configs/config_{year}.ini`. None of them reads `configs/config.ini`
+any more (a 2025-only config with the old thresholds).
+
 | notebook | shows |
 |---|---|
-| `01_data_overview` | loading, filtering, turnout/vote distributions |
-| `02_unmixing_pipeline` | noise estimation, HySime, MVSA, SUNSAL, diagnostics |
-| `03_archetype_plots` | endmember loadings, abundance panels, reconstruction, noise floor |
-| `04_maps` | choropleths at each aggregation level |
-| `05_model_comparison` | RMSE/stability vs p, archetype lineage, loadings ± std over trials |
-| `06_candidate_sensitivity` | how archetypes shift when each top candidate's row is dropped and the pipeline re-run |
+| `01_data_overview` | sources, coverage against the canvass, overseas/absentee returns, the two filters, summary table |
+| `02_unmixing_pipeline` | noise estimation, HySime, MVSA, SUNSAL and reconstruction diagnostics per year; checks that it reproduces the saved pipeline runs |
+| `03_archetype_plots` | candidate loadings, party/alliance mixing, abundance distributions (site figures); loading spectra, reconstruction, noise floor |
+| `04_maps` | abundance, dominant-archetype, SD and turnout maps (site figures); region/province/municipality joins |
+| `05_model_comparison` | archetype lineage and RMSE vs p (site figures); stability vs p, loadings ± SD over trials |
+| `06_candidate_sensitivity` | how the fit shifts when each top candidate's row is dropped and the pipeline re-run; walk-through for one year, summary for all |
 | `07_cross_year_sanity_checks` | side-by-side per-year summary stats (counts, turnout, top vote-getters) to sanity-check the inputs |
-| `10_nmf_nndsvd_init` | deterministic NNDSVD-init NMF vs the random-init sweep: frozen zeros under `mu`, fit and archetype agreement, `nndsvda`/`nndsvdar`/`cd` alternatives |
-| `11_pure_precincts` | pixel purity as the unmixing papers assess it: each method's assumption (VCA, MVSA, NMF), precincts outside the estimated simplex (Li et al. 2015), and maximum-abundance purity, per year, normalization and p |
+| `08_archetype_uniqueness` | distinctness metric prototypes on one year; distinctness vs p for all years (site figure) |
+| `09_randomizing_precinct_order` | order vs seed sensitivity, with abundance consistency, on one year; the site's order-sensitivity figure for all years |
+| `10_nmf_nndsvd_init` | deterministic NNDSVD-init NMF vs the random-init sweep: frozen zeros under `mu`, fit and archetype agreement, `nndsvda`/`nndsvdar`/`cd` alternatives; NMF loadings with the NNDSVD overlay (site figure) |
+| `11_pure_precincts` | pixel purity as the unmixing papers assess it: each method's assumption (VCA, MVSA, NMF), precincts outside the estimated simplex (Li et al. 2015), and maximum-abundance purity, per year, normalization and p; the three purity cards (site figures) |
+| `12_model_selection_tables` | tables behind the choice of p and the MVSA vs NMF comparison, from the baked outputs |
+| `13_negative_loadings` | where MVSA's negative loadings are and what they carry (see its status note; notebook 15 has the current reading) |
+| `14_normalization_mixing` | which precinct normalizations preserve the linear mixing model (toy data) |
+| `15_negative_loadings_interpretation` | how to read negative loadings: archetypes as an affine basis, MVSA vs NMF |
+| `16_endmember_projections` | endmembers in the precinct cloud (PCA, UMAP), toy and real; the site's cloud figure for all years |
+
+### Print figures
+
+`src/figures/site_figures.py` redraws the static site's figures with matplotlib
+from the site's baked data (`site/data`; run `python scripts/build_static.py`
+first), in the site's colors, at journal sizes (3.54 in or 7.48 in wide, 7 to 8 pt
+text). The notebooks above call it and save each figure to
+`figures/<notebook>/<name>.pdf` (vector, fonts embedded) and `.png` (600 dpi).
 
 ## Notes
 

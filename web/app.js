@@ -44,7 +44,7 @@ let MANIFEST = null;
 const state = {
   // p: the sidebar's archetype count (every tab; manifest default_p at start).
   // norm: the sidebar's normalization pick ("ballot" | "vote_sum"); a year
-  // without that run (2013/2016 have no ballot count) shows its only one, see
+  // without that run (2013 has no verified ballot count) shows its only one, see
   // activeNorm.
   year: null, method: "mvsa", norm: "ballot", level: "province", weighted: true, topN: 6,
   tab: "map", p: 4,
@@ -112,7 +112,7 @@ const fmtSigned = (v, d) => (v < -1e-12 ? "−" : "") + Math.abs(v).toFixed(d);
 // {label, norms: {norm: {base, years, years_meta}}}; each (method, normalization)
 // run has its own baked data tree.
 const methodRuns = () => MANIFEST.methods[state.method].norms;
-// Normalizations with a run for this year (2013/2016: vote-sum only).
+// Normalizations with a run for this year (2013: vote-sum only).
 const normsFor = (year) =>
   Object.keys(MANIFEST.normalizations).filter((n) => methodRuns()[n]?.years.includes(year));
 // The normalization shown: the sidebar pick when the year has it, else the year's
@@ -154,8 +154,7 @@ const units = () => UNITS[activeNorm()];
 // What each exact normalization divides by (manifest years_meta.normalization).
 const NORM_NOTES = {
   valid_ballots: "Divides each precinct's votes by its valid ballots.",
-  actual_voters: "Divides each precinct's votes by its voters (2025's valid-ballot " +
-    "count is not a ballot count).",
+  actual_voters: "Divides each precinct's votes by the number of voters who voted.",
   vote_sum: "Divides each precinct's votes by its total votes, so each precinct sums to 1.",
 };
 function nArchFor(year) {
@@ -1956,7 +1955,7 @@ function syncYearAndP() {
   document.getElementById("p").closest(".field").hidden = !ps.length;
 }
 
-// Normalization switch: a run the year lacks (per ballot in 2013/2016) is shown
+// Normalization switch: a run the year lacks (per ballot in 2013) is shown
 // faded and can't be picked; the pressed button is the normalization actually
 // shown. The note under it and the weighting checkbox name the denominator.
 function syncNorm() {

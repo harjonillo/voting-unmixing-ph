@@ -1,0 +1,22 @@
+{
+  "p": 6,
+  "init": "nndsvd",
+  "method_params": {
+    "init": "nndsvd",
+    "beta_loss": "kullback-leibler",
+    "solver": "mu",
+    "max_iter": 1000,
+    "tol": 0.0001
+  },
+  "rmse": 0.07939265953111833,
+  "rmse_rank_frac": 0.02,
+  "matched_cosine_to_sweep_mean": [
+    0.7153357873852917,
+    0.9219178194027043,
+    0.6240793496502693,
+    0.8685219847596022,
+    0.9398294170647234,
+    0.8941324285341197
+  ],
+  "zero_fraction": 0.375
+}

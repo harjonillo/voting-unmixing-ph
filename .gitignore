@@ -4,6 +4,7 @@ data/*
 !data/README_2016_data_recovery.md
 !data/README_coalitions.md
 !data/README_areas_of_concern.md
+!data/README_comelec_pop.md
 
 # ...but this one curated file is hand-built from news sources (not a
 # re-downloadable dump like the vote CSVs), so it is committed. See

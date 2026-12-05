@@ -4,7 +4,8 @@ Consolidates the preprocessing that was repeated across the 2025-PH-elections
 notebooks (analysis_elections_2025, trials_elections_2025_*), using the most
 recent version (trial-clustering notebook) as the reference:
 
-1. drop excluded regions (overseas OV, local absentee LAV),
+1. drop excluded regions (overseas OV, local absentee LAV) and precincts with
+   no returns (zero votes over all candidates),
 2. keep candidates whose 25th percentile of per-precinct votes >= threshold,
 3. keep precincts with >= threshold total votes over the kept candidates,
 4. rank candidates by national total votes,
@@ -184,6 +185,12 @@ def preprocess(
 
     df = df[~df["REGION"].isin(list(excluded_regions))].copy()
     candidate_cols = df.columns[sen_col_start:]
+
+    # Precincts without returns must not enter the candidate filter. In the
+    # 2019-2025 files they are blank rows that load_complete already drops; in
+    # 2013 they are rows of zeros (18,151 of 77,830), which would otherwise pull
+    # every candidate's 25th percentile down.
+    df = df[df[candidate_cols].sum(axis=1) > 0]
 
     pct25 = df[candidate_cols].describe().loc["25%"]
     kept_candidates = pct25[pct25 >= min_candidate_25th_percentile].index.tolist()
