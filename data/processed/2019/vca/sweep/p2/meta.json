@@ -69,13 +69,13 @@
       "OV",
       "LAV"
     ],
-    "sen_col_start": 17,
+    "sen_col_start": 16,
     "min_candidate_25th_percentile": 10.0,
     "min_precinct_votes": 10.0,
     "normalization": "valid_ballots",
     "randomize_precinct_order": false,
-    "n_candidates_before": 61,
-    "n_precincts_before": 85116
+    "n_candidates_before": 62,
+    "n_precincts_before": 85114
   },
   "candidate_labels": [
     "VILLAR, CYNTHIA (NP) [1]",

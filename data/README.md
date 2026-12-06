@@ -85,9 +85,10 @@ COMELEC source); COMELEC voters are voters who voted in the turnout statistics.
 | 2025 | 93,287 → 92,487 → 92,486 | 66 → 42 | 96.4% | per ballot (`actual_voters`) |
 
 - Open items are listed in notebook 01 §9: 2013's voter column needs a direct check
-  before 2013 is run per ballot; `sen_col_start` for 2019 skips the first of the 62
-  candidates (she falls below the filter anyway); 590 of 3,576 Bangsamoro precincts
-  have no returns in 2025.
+  before 2013 is run per ballot; 590 of 3,576 Bangsamoro precincts have no returns
+  in 2025. (Fixed 2026-12-05: `sen_col_start` for 2019 is now 16, so all 62
+  candidates are read; it used to skip the first one, who falls below the filter
+  anyway, and the kept set is unchanged.)
 - Party and coalition labels: notebook 01 §10 and `README_coalitions.md`.
 
 ## Coalition / alliance dataset (curated, committed)
