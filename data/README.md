@@ -39,8 +39,9 @@ Not recorded yet: the commit of each GitHub archive, and the script that turned 
 ### Coverage against COMELEC records (notebook 01 §2; `README_comelec_pop.md`)
 
 Local precincts only. "Retrieved" = precincts with at least one senatorial vote in our
-file. COMELEC precincts are from the Project of Precincts (2013: news reports, no
-COMELEC source); COMELEC voters are voters who voted in the turnout statistics.
+file. COMELEC precincts are from the Project of Precincts (2013: a GMA News report,
+no COMELEC source; quoted in `README_comelec_pop.md`); COMELEC voters are voters who
+voted in the turnout statistics.
 
 | year | COMELEC precincts | retrieved | % | COMELEC voters | retrieved | % |
 |---|---|---|---|---|---|---|
@@ -54,9 +55,15 @@ COMELEC source); COMELEC voters are voters who voted in the turnout statistics.
   and documented in `README_comelec_pop.md`. It is not in notebook 01 yet; notebook 01
   §2 holds the older check against the official canvass (first-ranked senator's votes).
 - **2013 (§8):** 18,151 of the 77,830 listed precincts have no votes. They are read as
-  precincts whose counting machines did not transmit (about 18,000 of 78,000 in news
-  reports; the unofficial count stopped at 59,667 returns). This is inferred from the
-  matching counts. They are **not** empty placeholder rows, as the 2013 notes below say.
+  precincts whose counting machines did not transmit. This is inferred from the
+  counts agreeing with news reports, not from a precinct-by-precinct match: "about
+  18,000 of the 78,000 Precinct Count Optical Scan (PCOS) machines — or 23 percent —
+  had transmission problems"
+  ([GMA News, 23 May 2013](https://www.gmanetwork.com/news/topstories/nation/309756/18-000-pcos-machines-suffered-transmission-woes-brillantes/story/)), and the unofficial count stood at "59,528 of
+  78,166 ERs" on 16 May
+  ([GMA News, 16 May 2013](https://www.gmanetwork.com/news/topstories/nation/308678/ppcrv-asks-comelec-for-manually-uploaded-data/story/)) against our 59,679 with returns. They are
+  **not** empty placeholder rows, as the 2013 notes below say. The 77,829 and 78,166
+  totals differ by 337, unexplained (notebook 01 §8).
 - **2016 (§7):** the file is an early release (last return stamped 18:37 on election
   night). Its presidential shares are within 2.1 percentage points of the full count.
 - **2019–2025:** about 1% of listed precincts have no returns, concentrated in Lanao del

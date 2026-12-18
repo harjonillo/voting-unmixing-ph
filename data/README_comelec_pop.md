@@ -17,7 +17,7 @@ two can be matched precinct by precinct.
 
 | year | Project of Precincts | turnout statistics (precincts, registered voters, voters who voted) |
 |---|---|---|
-| 2013 | **not on the site** | national totals only, in the 1992–2022 comparative statistics PDF: `php-tpls-attachments/2022NLE/Statistics/Comperative_Stats_1992_2002_NLE.pdf` |
+| 2013 | **no 2013 POP on the site** | national totals only. The site has no precinct-level 2013 statistics; the 2013 figures are in the 1992–2022 comparative statistics PDF, which COMELEC files under the 2022 election: `php-tpls-attachments/2022NLE/Statistics/Comperative_Stats_1992_2002_NLE.pdf` (the "2002" and the spelling are COMELEC's file name) |
 | 2016 | HTML table, `?r=2016NLE/ProjectofPrecincts/POP` (page states 92,509 clustered precincts) | per province, `?r=2016NLE/Statistics/VotersTurnout2016NLE` (CSV download on the page) |
 | 2019 | one PDF per province, `?r=2019NLE/ProjectofPrecinct2019` | per city/municipality, `?r=2019NLE/Statistics/2019RVVAVmcocfinal` |
 | 2022 | one PDF per province + 4 overseas, `?r=2022NLE/ProjectOfPrecincts` | per city/municipality, `?r=2022NLE/Statistics/2022RVVAVmcocfinal` |
@@ -55,7 +55,7 @@ those.
 
 | year | COMELEC clustered precincts | source of that count | ours with returns | % | COMELEC voters who voted | ours | % |
 |---|---|---|---|---|---|---|---|
-| 2013 | 77,829 | news reports (no COMELEC source found) | 59,679 | 76.7 | 40,214,324 | 31,571,616 | 78.5 |
+| 2013 | 77,829 | GMA News, 23 May 2013 (quoted under Known gaps); no COMELEC source found | 59,679 | 76.7 | 40,214,324 | 31,571,616 | 78.5 |
 | 2016 | 92,509 | POP page; equals the sum of the turnout table | 22,986 | 24.8 | 44,549,848 | 11,354,508 | 25.5 |
 | 2019 | 85,776 | POP PDFs (the turnout statistics count 85,769) | 85,114 | 99.2 | 46,937,139 | 46,665,678 | 99.4 |
 | 2022 | 106,174 | POP PDFs; equals the turnout statistics | 105,033 | 98.9 | 55,290,821 | 54,726,921 | 99.0 |
@@ -81,7 +81,22 @@ Precinct-by-precinct match with the POP PDFs:
 ## Known gaps and things to check
 
 - **2013** has no POP or precinct-level statistics on the site. The 77,829 is from
-  2013 news reports; our workbook itself lists 77,830 rows.
+  a news report: "There was one PCOS machine for every clustered precinct. The
+  Comelec has reclustered 77,829 precincts, each accommodating 600 to 1,000 voters,
+  in the last elections." ([GMA News, 23 May 2013](https://www.gmanetwork.com/news/topstories/nation/309756/18-000-pcos-machines-suffered-transmission-woes-brillantes/story/))
+  Our workbook lists 77,830 rows with 77,829 distinct precinct codes, so it agrees.
+- **2013, a second total (unresolved).** The unofficial count used a larger total:
+  "59,528 of 78,166 ERs" ([GMA News, 16 May 2013](https://www.gmanetwork.com/news/topstories/nation/308678/ppcrv-asks-comelec-for-manually-uploaded-data/story/)).
+  Two other reports carry it: "There are 78,168 PCOS machines, equivalent to the
+  number of clustered precincts in the country."
+  ([Philstar, 6 Apr 2013](https://www.philstar.com/headlines/2013/04/06/927495/comelec-poll-preparations-almost-complete)) and "results from 78,166 local precincts"
+  ([Philstar opinion column, 3 Jul 2013](https://www.philstar.com/opinion/2013/07/03/960989/more-votes-voters-pasay-pre-empting-comelecs-alibi)). One election return per clustered
+  precinct means these count the same unit as the 77,829, 337 apart. No source read
+  explains the difference, and no published count of 2013 overseas or local absentee
+  precincts was found. Overseas precincts at the seven posts that voted by machine
+  are one possibility (at least 329 by our arithmetic), but the column calls the
+  78,166 "local". Quotes, arithmetic and sources are in notebook 01, section 8. We
+  keep 77,829 because it matches the workbook, which has no overseas rows.
 - **2019 POP vs statistics.** The POP PDFs list 85,776 precincts and the turnout
   statistics count 85,769 (7 fewer); not explained. Five precincts in our file are
   not in the POP. (The Ghostscript text of `NCRTHIRDDISTRICT_POP` has stray spaces
