@@ -5,6 +5,15 @@ as committed below). Rebuild it as follows.
 
 ## Election returns: current state (updated 2026-12-05)
 
+> **2016 data replaced on 2026-12-18.** `2016_senators_complete.csv` is now built from
+> the full transparency-server feed as of 2016-05-12 15:45
+> (`results_nle2016_05122016_1545.txt`): 90,357 precincts, 89,946 of them local,
+> instead of the election-night release (22,986). The previous table is kept as
+> `elections/2016_senators_complete_electionnight_1950_backup.csv`. The main runs,
+> sweeps, bakes and site data were rerun on it the same night (MVSA, NMF and VCA, per
+> ballot and per vote); the election-night results are kept in
+> `backup_2016_electionnight_20261218/`. The notebooks were re-executed on 2026-12-19.
+
 One file per election, `elections/<year>_senators_complete.csv`: one row per clustered
 precinct, one column per senatorial candidate. The facts below are computed in
 **`notebooks/01_data_overview.ipynb`** (section numbers in brackets) and, for the
@@ -16,8 +25,8 @@ where they disagree with this section, this section is right.
 
 | year | source | size columns in the file |
 |---|---|---|
-| 2013 | COMELEC workbook of electronically transmitted results, 17 regional sheets (`2013_per_precincts_senators.xls`, outside the repo) → `scripts/prepare_2013_csv.py` | one voter count, stored as `information.numberOfRegisteredVoters` but probably voters who voted (§8) |
-| 2016 | election-night transparency-server file republished by NAMFREL (`results_nle2016_05092016_1950.txt`, outside the repo) → `scripts/prepare_2016_csv.py`; place names from COMELEC's 2016 Project of Precincts (`scripts/scrape_2016_pop.py`) | one voter count = voters who voted, `information.numberOfActuallyVoters` (§7) |
+| 2013 | COMELEC workbook of electronically transmitted results, 17 regional sheets (`2013_per_precincts_senators.xls`, outside the repo) → `scripts/prepare_2013_csv.py` | one voter count, stored as `information.numberOfRegisteredVoters` but it is voters who voted (five indirect checks, §8; see "The voter-count column" below) |
+| 2016 | transparency-server feed as of 2016-05-12 15:45, republished by NAMFREL (`results_nle2016_05122016_1545.txt`, outside the repo) → `scripts/prepare_2016_csv.py`; place names from COMELEC's 2016 Project of Precincts (`scripts/scrape_2016_pop.py`) | one voter count = voters who voted, `information.numberOfActuallyVoters` (exact match with two sources, §7) |
 | 2019 | COMELEC results-website files, from the GitHub archive `aahilario/nle2019-raw` (branch `nle2019`) | registered voters, voters who voted, valid ballots, over- and under-votes |
 | 2022 | same archive, branch `nle2022` | same as 2019 |
 | 2025 | COMELEC results-website files, from the GitHub archive `blubits/2025-ph-election-results` (copied from `../2025-PH-elections/data/`) | same as 2019; the valid-ballot column is not a ballot count (notebook 13) |
@@ -27,6 +36,15 @@ Provenance, as known on 2026-12-05:
 - **2013 and 2016** were archived by the adviser several years ago; where they were
   downloaded from is not recorded. For 2016 the recollection is NAMFREL, by scraping,
   with some corrupted files. The 2013 workbook's file metadata is dated 2013-07-08.
+  Update 2026-12-18: the 2013 workbook is NAMFREL's `per_precincts_senators.xls`,
+  published as "NAMFREL-validated results from the COMELEC Transparency Server" and
+  archived at
+  <https://web.archive.org/web/20160604171536/http://www.elections.org.ph/2013/results/zip1/per_precincts_senators.xls.zip>.
+  The 2016 feed is `results_nle2016_05122016_1545.zip` from the adviser's archive: its
+  wget log shows it was downloaded on 2016-05-28 from NAMFREL's raw-file server,
+  `http://168.63.241.64/rawfiles/may12/results_nle2016_05122016_1545.zip`, and the
+  zip matches the md5 in its `.hash` file (`9ca3469d5d9e02382a9efdbe20d6878e`). It
+  unpacks to one 1.55 GB pipe-delimited file of 19,755,046 rows.
 - **2019, 2022, 2025** come from the GitHub archives above. By their own descriptions
   these copy COMELEC's public results websites (`2019electionresults.comelec.gov.ph`,
   `2025electionresults.comelec.gov.ph`), not the transparency servers. For 2025,
@@ -46,7 +64,7 @@ voted in the turnout statistics.
 | year | COMELEC precincts | retrieved | % | COMELEC voters | retrieved | % |
 |---|---|---|---|---|---|---|
 | 2013 | 77,829 | 59,679 | 76.7 | 40,214,324 | 31,571,616 | 78.5 |
-| 2016 | 92,509 | 22,986 | 24.8 | 44,549,848 | 11,354,508 | 25.5 |
+| 2016 | 92,509 | 89,945 | 97.2 | 44,549,848 | 43,465,830 | 97.6 |
 | 2019 | 85,776 | 85,114 | 99.2 | 46,937,139 | 46,665,678 | 99.4 |
 | 2022 | 106,174 | 105,033 | 98.9 | 55,290,821 | 54,726,921 | 99.0 |
 | 2025 | 93,287 | 92,487 | 99.1 | 57,070,411 | 56,692,639 | 99.3 |
@@ -64,12 +82,71 @@ voted in the turnout statistics.
   ([GMA News, 16 May 2013](https://www.gmanetwork.com/news/topstories/nation/308678/ppcrv-asks-comelec-for-manually-uploaded-data/story/)) against our 59,679 with returns. They are
   **not** empty placeholder rows, as the 2013 notes below say. The 77,829 and 78,166
   totals differ by 337, unexplained (notebook 01 §8).
-- **2016 (§7):** the file is an early release (last return stamped 18:37 on election
-  night). Its presidential shares are within 2.1 percentage points of the full count.
+- **2013, the missing returns were not expected on the transparency server.** The
+  workbook is the transparency-server feed, and the returns that failed to transmit
+  never entered that feed. They were uploaded at the canvassing centres instead:
+  PPCRV sought the manually uploaded data "because these data are not expected to be
+  received by the Comelec's transparency server, because they were already uploaded
+  to the consolidation and canvassing system (CCS), which goes directly to the
+  National Board of Canvassers"
+  ([GMA News, 16 May 2013](https://www.gmanetwork.com/news/topstories/nation/308678/ppcrv-asks-comelec-for-manually-uploaded-data/story/)).
+  The feed then stopped: PPCRV "has received 76.33 percent of ERs", and its chair
+  said "The figure is now on standstill. There are no more ERs coming in through the
+  transparency server."
+  ([Philstar, 24 May 2013](https://www.philstar.com/headlines/2013/05/24/945651/ppcrv-stops-receiving-election-returns)).
+  So the 18,151 empty precincts are a limit of the source, not of our copy: NAMFREL's
+  page labels the workbook "Final transmission results", and no later precinct-level
+  release was found in a Wayback Machine search on 2026-12-18 (NAMFREL, PPCRV,
+  COMELEC and Rappler pages). PPCRV said it would ask COMELEC for the manually
+  uploaded returns; no report that they were released was found.
+- **2016:** the feed's returns are stamped from 2016-05-09 17:01 to 2016-05-12 14:08
+  (76,517 precincts on election day, 12,692 the next day, 1,148 after). It has the
+  same precincts as NAMFREL's per-precinct president file of the same hour (90,357
+  of its 90,359), with the same voter count in every one. 411 precincts are overseas
+  posts (REGION `OV`, excluded from the analysis). 2,564 local precincts (2.8%, holding 2.4% of
+  voters) are missing. Against COMELEC's count of precincts that functioned, by
+  province (`elections/2016_comelec_turnout_by_province.csv`), the gap is
+  concentrated: ARMM is missing 20.1% of its precincts (752) and Caraga 14.7% (392),
+  every other region 4.1% or less, and Regions III and IV-A and Metro Manila under
+  0.5%. Twelve provinces are missing more than 10%, led by Surigao del Sur (32.5%),
+  Lanao del Sur (27.0%) and Sulu (24.8%); twelve are complete. Notebook 01 §7 was
+  rewritten on 2026-12-19 to show this (figure `figures/01_data/coverage_2016`).
 - **2019–2025:** about 1% of listed precincts have no returns, concentrated in Lanao del
   Sur and Sulu. The reason is not established. In 2019, 630 returns with votes have no
   location in the file (§3).
-- The gaps are uneven by region in 2013 and 2016 (§7, §8).
+- The 2013 gap is uneven by region (§8), and so is the much smaller 2016 one (§7).
+  ARMM has the largest gap in both.
+
+### The voter-count column in 2013 and 2016 (checked 2026-12-19)
+
+Both files carry a single count per precinct, and in both it is the **number of
+voters who voted**, not registered voters. It is the per-ballot denominator
+(`normalization = actual_voters`).
+
+- **2016 (exact).** Column 7 of the feed, which has no header. It equals `vv`
+  (voters who voted) of NAMFREL's presidential file in all 90,357 precincts, and
+  `rv` (registered voters) in 0.2%. In the twelve provinces where our file has every
+  precinct, its sum equals COMELEC's "voters who actually voted" to the last voter.
+  Stored as `information.numberOfActuallyVoters` since 2026-12-05 (before that,
+  wrongly, as `information.numberOfRegisteredVoters`).
+- **2013 (indirect, five checks).** The workbook's header is "Total Registered
+  Voters" and the CSV still stores it as `information.numberOfRegisteredVoters`.
+  No second per-precinct count exists for 2013, so there is no exact match. The
+  evidence: (1) the column is blank in 18,149 of the 18,151 rows without returns,
+  although registered voters are known before the election; (2) its mean is 529 per
+  precinct, against 516 official voters and 668 registered per precinct, and its
+  median of 545 is below the 600 to 1,000 registered voters per clustered precinct;
+  (3) its sum divided by the vote coverage is 39.3 million, against 40.1 million
+  voters who voted and 52.0 million registered; (4) in 79 precincts one candidate
+  has more than 95% of it; (5) PPCRV's count of 16 May 2013 gives the same 529 per
+  return under the name "registered voters", which would leave 1,119 registered
+  voters in each untransmitted precinct, above the 1,000 maximum, so the wrong
+  label came with the feed.
+- **Not settled:** whether the count is voters or ballots cast (they cannot be told
+  apart in either file), and 2013 is still normalized per vote (`vote_sum`).
+  Switching 2013 to `actual_voters` means renaming the column in
+  `prepare_2013_csv.py` and rerunning the year.
+- Computed in notebook 01 §7 (2016) and §8 (2013).
 
 ### What is analysed (notebook 01 §3 to §6)
 
@@ -86,7 +163,7 @@ voted in the turnout statistics.
 | year | precincts listed → retrieved → kept | candidates on ballot → kept | votes kept | normalization (config) |
 |---|---|---|---|---|
 | 2013 | 77,830 → 59,679 → 59,678 | 33 → 25 | 97.5% | per vote (`vote_sum`) |
-| 2016 | 22,986 → 22,986 → 22,985 | 50 → 32 | 95.4% | per ballot (`actual_voters`) since 2026-12-05; per-vote runs kept under `vote_sum/` |
+| 2016 | 89,946 → 89,945 → 89,943 (local; the file also lists 411 overseas) | 50 → 28 | 92.7% | per ballot (`actual_voters`) since 2026-12-05; per-vote runs kept under `vote_sum/` |
 | 2019 | 85,116 → 85,114 → 85,113 | 62 → 32 | 94.9% | per ballot (`valid_ballots`) |
 | 2022 | 105,033 → 105,033 → 105,033 | 64 → 34 | 92.6% | per ballot (`valid_ballots`) |
 | 2025 | 93,287 → 92,487 → 92,486 | 66 → 42 | 96.4% | per ballot (`actual_voters`) |
@@ -145,26 +222,21 @@ Hand-built and **committed** (explicit `.gitignore` exception). Sources, schema 
   (`endmembers.csv`, `abundances.parquet`, `meta.json`). The static-site build
   (`scripts/build_static.py`) reads only these + the shapefiles.
 
-## 2016 — `elections/results_nle2016_05092016_1950.txt`
+## 2016 — `elections/results_nle2016_05122016_1545.txt`
 
-Two 2016 exports of the same election-night transmission feed exist outside the
-repo. The **larger, current one** is
-`results_nle2016_05092016_1950.txt` (pipe-delimited, ~390 MB, ~4.97 M rows); it
-supersedes the older, truncated `results_nle2016_05122016_1545.csv`. Audited
-2026-09-17. **The senator votes are built into the pipeline and geocoded**
-(below). The feed itself has no place names; geography is recovered separately
-from COMELEC's 2016 Project of Precincts (see *Geography* below). 2016 remains a
-**partial** source (~25% coverage) — not a complete national result. For the full
-account of why the complete national feed could not be recovered, see
-[`README_2016_data_recovery.md`](README_2016_data_recovery.md).
+Rewritten 2026-12-19 for the full feed. The file sits outside the repo, in
+`research_hyperspectral_unmixing/datasets/elections/results_nle2016_05122016_1545/`.
+It is NAMFREL's republication of the COMELEC transparency-server feed as of
+2016-05-12 15:45: 1.55 GB, pipe-delimited, 19,755,046 rows, no header. The feed has
+no place names; geography comes from COMELEC's 2016 Project of Precincts (see
+*Geography* below).
 
 ### What it is
-A raw election-night **transmission feed in long/tidy form** — one row per
-*(precinct, candidate)* reading — not the wide per-precinct table the pipeline
-expects. No header row. All contests are mixed together (president, VP, senator,
-party-list, and local races) and must be filtered by contest code. In-row
-timestamps run to **2016-05-09 18:37** (election night), i.e. **partial
-returns**.
+A raw **transmission feed in long/tidy form**, one row per *(precinct, candidate)*
+reading, not the wide per-precinct table the pipeline expects. All contests are
+mixed together (5,557 contest codes: president, VP, senator, party-list and local
+races) and must be filtered by contest code. 90,361 precincts appear in at least
+one contest.
 
 ### Schema (10 pipe-delimited columns, unlabeled)
 | # | example | meaning | confidence |
@@ -175,29 +247,33 @@ returns**.
 | 4 | `099` | candidate code | high |
 | 5 | `199` | **votes for this candidate in this precinct** | high |
 | 6 | `46` | ballot position / sequence no. (1–50) | medium |
-| 7 | `535` | **voters who actually voted** in the precinct (equals the presidential returns' count in every precinct; notebook 01 §7). Read as ≈ registered voters until 2026-12-01. | high |
+| 7 | `535` | **voters who actually voted** in the precinct (equals the `vv` column of NAMFREL's per-precinct president file in every precinct). Read as ≈ registered voters until 2026-12-01. | high |
 | 8 | `2318` | per-(precinct,contest) constant (≈ total senator votes) | low |
 | 9 | `8` | small per-contest integer | low |
 | 10 | `05/09/2016 17:07:49` | transmission timestamp | high |
 
-Contest row counts: party-list `01199009` 2.64 M, **senator `00399009` 1.15 M**,
-VP `00299009` 138 k, president `00199009` 138 k, then many local contests. The
-senator national tally reproduces the real 2016 top tier (Villanueva, Drilon,
-Sotto, Gordon, Lacson, Hontiveros, Pangilinan, Zubiri, Gatchalian, Pacquiao,
-Recto, de Lima), so the feed is parsed correctly.
+Contest row counts: party-list `01199009` 10.39 M, **senator `00399009` 4,517,850**,
+VP `00299009` 542,160, president `00199009` 542,154, then the local contests.
 
-### Coverage — larger than the old file, but still partial (~25%)
-- **22,986** precincts carry senator data (22,970 with the full 50-candidate
-  slate; a handful partial). That is **~25%** of the ~92,509 clustered precincts
-  nationally — a large election-night snapshot, **not** complete national
-  results.
-- No longer truncated at 2²⁰: the old `…_1545.csv` was capped at exactly
-  1,048,576 rows (4,834 senator precincts, ~5%). This file is ~4.75× larger.
-- **The two files are not complementary — do not merge them.** The old CSV
-  stored precinct ids as integers, dropping leading zeros; once those are
-  restored (zero-pad to 8 digits) its senator precincts are a **strict subset**
-  of this feed (0 precincts unique to the old file). So this file alone is the
-  source; the old one adds nothing.
+### Coverage
+- **90,357** precincts carry senator data, each with exactly 50 candidate rows and
+  no repeated readings. 411 are overseas posts (ids starting 90 to 93) and 89,946
+  are local, against COMELEC's 92,509 local clustered precincts (97.2%).
+- Returns are stamped from 2016-05-09 17:01:34 to 2016-05-12 14:08:17: 76,517
+  precincts on election day, 12,692 on 10 May, 965 on 11 May, 183 on 12 May.
+- The same 90,357 precincts (of 90,359) are in NAMFREL's per-precinct president
+  file of the same hour, `2016_president_per-precinct_may12-1545.csv`.
+- National totals of the top candidates: Drilon 18,119,122; Villanueva 18,063,421;
+  Sotto 16,804,694; Lacson 16,507,330; Gordon 16,269,621.
+
+### Earlier files (not used)
+- `results_nle2016_05092016_1950.txt`: the election-night release (returns to
+  18:37), 22,986 senator precincts. It was the source until 2026-12-18. All but one
+  of its precincts (75030021, Navotas City) are in the full feed; in 16 precincts it
+  held incomplete vote counts that the full feed corrects. The table built from it
+  is kept as `elections/2016_senators_complete_electionnight_1950_backup.csv`.
+- `results_nle2016_05122016_1545.csv`: despite its name, a truncated export of
+  1,048,576 rows (4,834 senator precincts) with leading zeros dropped from the ids.
 
 ### How it differs from `2019/2022/2025_senators_complete.csv`
 | aspect | `*_senators_complete.csv` | this 2016 file |
@@ -209,7 +285,7 @@ Recto, de Lima), so the feed is parsed correctly.
 | contests | senators only | **all races mixed** (filter by contest code) |
 | normalization input | `information.numberOfValidBallot` | col 7, voters who voted (`actual_voters` since 2026-12-05; `vote_sum` before that, `row_max` until 2026-11-09) |
 
-### Geography — recovered from the 2016 Project of Precincts
+### Geography — from the 2016 Project of Precincts
 The feed carries only an 8-digit precinct id. `scripts/scrape_2016_pop.py` builds
 a `precinct → REGION, PROVINCE, CITY_MUNICIPALITY, BARANGAY` lookup
 (`data/elections/2016_precinct_geo.csv`) from COMELEC's public 2016 POP. That page
@@ -225,49 +301,78 @@ ABRA/BANGUED cluster 3 → `01 01 0003` → `01010003`; matches the 2019 CSV's
 `CLUSTERED_PRECINCT` `1010001` with its leading zero dropped). REGION is not on the
 POP page — it is joined from the 2013 CSV's province→region map (same ARMM/CARAGA
 era), NCR by code, with two special provinces (Cotabato City, Isabela City) fixed
-in `REGION_OVERRIDES`. NCR / big cities are split into legislative districts on the
-POP page with cluster numbers that don't key uniquely to the feed, so those ids are
-**filled from the 2019 CSV** instead. Net: **97.9%** of the feed's precincts get
-geography (22,016 from POP + 482 from 2019); the ~2% remainder stay `PLACEHOLDER`.
-The lookup joins the shapefiles about as well as 2019 (municipality match ~0.95).
+in `REGION_OVERRIDES`.
 
-### DONE — `2016_senators_complete.csv` built, geocoded, and run
-`scripts/prepare_2016_csv.py` + `configs/config_2016.ini` produce and consume a
-2016 dataset, mirroring the 2013 setup:
+How the 90,357 precincts get their place names:
 
-- **CSV** (`data/elections/2016_senators_complete.csv`, 22,986 precincts × 50
-  candidates), built by `scripts/prepare_2016_csv.py --geo-lookup
-  data/elections/2016_precinct_geo.csv`: filters the feed to contest `00399009`,
-  pivots long→wide, joins geography, and writes the 2013-style schema
-  (`REGION, PROVINCE, CITY_MUNICIPALITY, BARANGAY, CLUSTERED_PRECINCT,
-  information.numberOfActuallyVoters`, then 50 `N. ` candidate columns,
-  `sen_col_start = 6`). Precinct ids are kept zero-padded to 8 digits. col 7 is
-  the number of voters who voted and is the per-ballot denominator. It was stored as
-  `information.numberOfRegisteredVoters` until 2026-12-05; on that date the header of
-  the existing CSV was renamed in place, which gives the same file as rerunning the
-  script.
-  The ~2% of precincts without a POP/2019 match keep `PLACEHOLDER` geography and
-  drop out of the province/municipality maps (like other years' unmatched rows).
-- **Pipeline, row_max era** (superseded 2026-11-09: 2016 now uses `vote_sum`,
-  see notebook 14; numbers below are from the old run) (`config_2016.ini`,
-  `normalization = row_max`, `n_archetypes =
-  4`): all 50 candidates and all 22,986 precincts pass the filters; HySime
-  `kf = 6`; reconstruction RMSE ≈ 0.084 (row_max scale). The four archetypes are
-  politically coherent: an LP/administration bloc (Drilon, De Lima, Pangilinan),
-  an independents bloc (Gordon, Zubiri, Tolentino), the broad national leaders
-  (Sotto, Villanueva, Lacson), and an Eastern-Visayas regional signature
-  (Romualdez, Petilla). `n_archetypes = 4` matches 2013 for cross-year
-  comparability.
-- **Sweep** (`scripts/run_sweep.py --config configs/config_2016.ini`): run for
-  p2–p7 (now possible — the municipal aggregation has real geography).
-- **Sanity checks**: 2016 is wired into `notebooks/07_cross_year_sanity_checks`
-  (`YEARS` includes `2016`); its region section now shows real regions plus a
-  small `PLACEHOLDER` bucket.
+| source | precincts |
+|---|---|
+| 2016 POP, by id | 87,182 |
+| 2019 CSV, by id (ids the POP does not key) | 1,348 |
+| city only, from the 4-digit id prefix (`prepare_2016_csv.py`; barangay `PLACEHOLDER`) | 1,416 |
+| overseas, REGION `OV` | 411 |
 
-**Caveats for 2016:** ~25% national coverage (an election-night snapshot, so the
-leaderboard *ranking* is provisional, and whole big cities like Manila/QC that
-transmitted after ~18:37 are absent); no turnout layer (the file has voters who
-voted but no registered voters); and ~2% of precincts geographically unplaced. A complete national feed would supersede it.
+Limits of these place names:
+
+- **Cities split into legislative districts.** The POP lists Quezon City, Davao
+  City, Caloocan, Cebu City, Zamboanga City, Makati, Pasig, Valenzuela, Pasay,
+  Marikina and Samal by district, and cluster numbers repeat across a city's
+  districts, so one id can belong to more than one district. For these 6,807
+  precincts the city is right but the district and barangay are not reliable. Their
+  city name carries the district (`QUEZON CITY, 1ST DISTRICT`) in the table and in
+  every unmixing output. The districts are merged into their city only where the
+  municipal map is joined (`src.geo.join_municipalities`, a precinct-weighted mean
+  of the district values, as for Manila's districts), so place names never affect
+  what is unmixed.
+- **Ids filled from the 2019 CSV** assume the 2019 cluster numbering. That holds
+  for the city (the 4-digit prefix), not necessarily for the barangay.
+- **The 1,416 city-only precincts** are in Manila (940), Quezon City (165), Davao
+  City (142), Cotabato City (115) and Isabela City (54). Each agrees with the
+  municipality NAMFREL's president file gives for the same id.
+- **NAMFREL's president file is not a geography source.** Its municipality names
+  are right, but its province and region are attached by municipality name, so
+  same-named places get the wrong province (Santa Ana, Manila is listed under
+  Cagayan).
+- **Municipal map.** 5,819 of the 89,946 local precincts (6.5%) are in units that
+  do not join the municipal boundaries, mainly Caloocan, the Manila districts and
+  towns in provinces written with a parenthesis (`SAMAR (WESTERN SAMAR)`). The same
+  units fail to join in 2013 and 2019 (6.4% of their precincts each). Without the
+  district merge the 2016 figure would be 12.9%. Region and province maps are not
+  affected.
+
+### `2016_senators_complete.csv` and the runs
+- **CSV** (`data/elections/2016_senators_complete.csv`, 90,357 precincts × 50
+  candidates), built by
+
+      python scripts/prepare_2016_csv.py \
+          --src /path/to/results_nle2016_05122016_1545.txt \
+          --geo-lookup data/elections/2016_precinct_geo.csv
+
+  It filters the feed to contest `00399009`, pivots long→wide, joins geography and
+  writes the 2013-style schema (`REGION, PROVINCE, CITY_MUNICIPALITY, BARANGAY,
+  CLUSTERED_PRECINCT, information.numberOfActuallyVoters`, then 50 `N. ` candidate
+  columns, `sen_col_start = 6`). Precinct ids are kept zero-padded to 8 digits.
+  Col 7 is the number of voters who voted and is the per-ballot denominator.
+- **Preprocessing** (`configs/config_2016.ini`): the overseas precincts are
+  dropped, 28 of 50 candidates pass the 25th-percentile filter (32 on the
+  election-night file) and 89,943 precincts remain, holding 92.7% of local votes.
+- **Main run** (MVSA, per ballot, `n_archetypes = 4`): HySime `kf = 5`,
+  reconstruction RMSE 0.062. By top candidates the four archetypes are a national
+  one (Sotto, Villanueva, Lacson, Gordon), a Liberal Party one (Drilon, Pangilinan,
+  De Lima, Recto), an Eastern Visayas one (Romualdez, Petilla) and one led by
+  low-ranked candidates (Montano, Lapid, Chavez, Gadon).
+- **Sweep** (p = 2 to 7, 50 trials; mean stability over archetypes, MVSA per
+  ballot): 1.00, 1.00, 0.92, 0.86, 0.80, 0.71. On the election-night file p = 5 fell
+  to 0.67; on the full feed it does not, so `n_archetypes = 4` is kept from the
+  earlier choice and has not been re-decided.
+- All runs (MVSA, NMF, VCA; per ballot and per vote), the bakes and the site data
+  were redone on 2026-12-18/19. The election-night results are in
+  `backup_2016_electionnight_20261218/`.
+
+**Caveats for 2016:** 2.8% of local precincts never reached the feed, a fifth of
+ARMM's and a seventh of Caraga's among them (notebook 01 §7); there
+is no registered-voter count, so no turnout layer; and district and barangay labels
+in the large cities are unreliable (above).
 
 ## Preliminary report — `2013_per_precincts_senators.xls`
 
@@ -320,9 +425,9 @@ gives one national table. Precinct-level granularity (not clustered precincts).
   (`row_max` until 2026-11-09) sidesteps it, and because the skew lives entirely in dropped empty rows the
   retained precincts and their maps are not biased by it.
 - Blank candidate cells = 0 votes (filled with 0 when building the CSV).
-- Only `Total Registered Voters` is available as a size/denominator (it is probably
-  the number of voters who voted: its national sum is 78.5% of COMELEC's voters who
-  voted, close to the 76.7% of precincts with returns; notebook 01 §8) — no
+- Only `Total Registered Voters` is available as a size/denominator (it is
+  the number of voters who voted, despite its name: see "The voter-count column"
+  in the top section and notebook 01 §8) — no
   valid-ballot or turnout stats — so `normalization = valid_ballots` has no
   analog; the build uses `vote_sum` (`row_max` until 2026-11-09; notebook 14) —
   self-contained, keeps every real precinct.

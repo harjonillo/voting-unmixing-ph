@@ -1,7 +1,7 @@
 """Bake the voting-archetype explorer into a fully static dataset.
 
 The explorer does no on-demand computation beyond cheap pandas aggregation,
-argmax, a tiny Hungarian match, a geo-join and Plotly rendering. The user's
+argmax, a tiny linear-sum-assignment match, a geo-join and Plotly rendering. The user's
 input space is small and enumerable, so this script pre-computes every
 combination offline and writes plain JSON + simplified GeoJSON. A static
 front-end (FastHTML shell + Plotly.js) then only loads a file and draws — no
@@ -590,7 +590,7 @@ def _rec(key: str, row, arch_cols) -> dict:
 # Archetype lineage — the comparison-tab network. Nodes are the (p, k)
 # archetypes of the sweep, pinned per-p; links carry several similarity
 # metrics (LINEAGE_METRICS) for *every* archetype pair in consecutive p's,
-# with the Hungarian match (`matched`, full-cosine) and the leftover-child
+# with the linear-sum-assignment match (`matched`, full-cosine) and the leftover-child
 # flag (`split`) from `archetype_lineage` marked on top, so the client can
 # emphasise the lineage and fade the rest. Each node bakes its top candidates
 # so the client can list the top 6–12. The per-p min/mean pairwise distances
@@ -638,7 +638,7 @@ def lineage_color_slots(
 
     At p_anchor, sweep archetype k takes the slot of its main-run counterpart
     (`anchor`: sweep k -> main-run index; identity when None). Slots then follow
-    the Hungarian-matched links backwards to ps[0] (every archetype at p - 1 is
+    the linear-sum-assignment links backwards to ps[0] (every archetype at p - 1 is
     matched to one at p) and forwards to ps[-1], where each step's leftover
     "split" child takes the next free slot."""
     matched = {
@@ -683,7 +683,7 @@ def build_lineage(
     lineage = {(e["p_from"], e["k_from"], e["p_to"], e["k_to"]): e for e in edges}
 
     # Anchor at the sweep's columns at DEFAULT_P as they are, else the main run's
-    # p (Hungarian match of the sweep mean onto it, as in _loadings_from_sweep);
+    # p (linear-sum-assignment match of the sweep mean onto it, as in _loadings_from_sweep);
     # with neither, colors start at ps[0].
     p_anchor, anchor = ps[0], None
     if DEFAULT_P in sweep:
@@ -1140,7 +1140,7 @@ def _loadings_from_sweep(endmembers, sweep, meta):
     aligned to the single fit: the per-candidate std of the loading across the
     sweep's trials, and the deterministic NNDSVD run's loadings (NMF only;
     None when absent). Both share the sweep mean's column order, so one
-    Hungarian match of the mean onto the fit aligns them. (None, None) when the
+    linear-sum-assignment match of the mean onto the fit aligns them. (None, None) when the
     sweep lacks that p or its candidates."""
     entry = sweep.get(meta["n_archetypes"])
     if entry is None:

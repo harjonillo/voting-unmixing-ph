@@ -776,7 +776,7 @@ async function renderMap() {
 // equal bins (LINEAGE_SHADES, light gray → black), spanning either 0..1
 // ("fixed") or that metric's min..max over the links drawn for the year
 // ("adjusted"; the "Shade range" toggle); line style = solid
-// when the pair is the Hungarian p -> p+1 match, dashed otherwise. Unmatched
+// when the pair is the linear-sum-assignment p -> p+1 match, dashed otherwise. Unmatched
 // pairs below LINEAGE_SIM_FLOOR are hidden. Above each column: that p's min/mean
 // pairwise distance (0 = identical … 1 = distinct). Independent of
 // p/level/weighting. Keep the shades in sync with the legend in build_site.py.
@@ -990,7 +990,7 @@ async function renderLineage(divId) {
 //  - notebook 08's sweep line plot: min (or mean) pairwise distance between a
 //    run's archetypes vs p, one line per metric (distinctness/{year}.json,
 //    baked per year by scripts/bake_distinctness.py);
-//  - notebook 09's order-sensitivity summary: Hungarian-matched similarity to
+//  - notebook 09's order-sensitivity summary: linear-sum-assignment-matched similarity to
 //    the reference run under shuffled precinct order (Arm B) vs varying seed
 //    (Arm C), boxplots over trials × archetypes (order_sensitivity/{year}.json,
 //    baked per year by scripts/bake_order_sensitivity.py).

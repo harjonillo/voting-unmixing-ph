@@ -14,7 +14,7 @@ against a **reference run** (canonical precinct order, the config's pipeline see
 - **Arm C — seed sensitivity (the yardstick):** canonical order, pipeline seed
   ``seed + 1 + trial``.
 
-Each trial's archetypes are Hungarian-matched to the reference under each metric
+Each trial's archetypes are matched to the reference by linear sum assignment under each metric
 (``src.unmixing.matching``), and the matched similarities are pooled over
 archetypes × trials per (p, arm, metric) — the samples behind notebook 09's
 boxplots, baked raw so the site can draw the same boxes (quartiles, 1.5 × IQR

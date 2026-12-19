@@ -11,7 +11,7 @@ Dashboard: https://harjonillo.github.io/voting-unmixing-ph/
 ```
 configs/config.ini      paths + preprocessing/unmixing parameters
 data/                   mostly gitignored — provenance in data/README.md, with
-                        data/README_2016_data_recovery.md (2016 coverage gap) and
+                        data/README_2016_data_recovery.md (2016 source search) and
                         data/README_coalitions.md (alliance dataset)
 src/
   config.py             config + path helpers
@@ -140,17 +140,17 @@ text). The notebooks above call it and save each figure to
 - Normalization of the vote matrix is configurable
   (`[preprocessing] normalization`): `valid_ballots`, `actual_voters`,
   `vote_sum`, `row_max`, `none`. Per-ballot runs (2019/2022 `valid_ballots`,
-  2025 `actual_voters`) give loadings in votes per ballot and abundances as
-  shares of ballots; `vote_sum` gives both as shares of votes and is the only
-  option for 2013/2016, which have no ballot count. `row_max` is not an exact
+  2016/2025 `actual_voters`) give loadings in votes per ballot and abundances as
+  shares of ballots; `vote_sum` gives both as shares of votes and is what 2013
+  uses. `row_max` is not an exact
   linear mixing model (notebook 14) and is kept only to reproduce old runs.
   Every script takes `--normalization` to override the config; `vote_sum` runs
   are written to a `vote_sum/` subfolder, and the site switches between the two.
 - **NMF with NNDSVD initialization (`run_nndsvd.py`): caveat for the paper.**
   With the KL loss, sklearn only offers the multiplicative-update (`mu`) solver,
-  which can never move entries that start at 0. So 18–45% of the NNDSVD loadings
-  stay pinned at the init's zeros, and its RMSE is 1–7% above the random-init
+  which can never move entries that start at 0. So 18–46% of the NNDSVD loadings
+  stay pinned at the init's zeros, and its RMSE is 0.4–7.4% above the random-init
   trials' mean. The archetypes still largely agree with the random-init
-  consensus. Filling the zeros first (`--init nndsvda`) removed the fit penalty
-  in the 2016 test.
+  consensus. Filling the zeros first (`--init nndsvda`) brought the RMSE to within
+  1% of the random-init mean in the 2016 test.
   Details, numbers and the rerunnable comparison: `notebooks/10_nmf_nndsvd_init`.

@@ -594,7 +594,7 @@ def lineage_network(site: Site, year: str, metric: str = "jac12", n_top: int = 3
     """Archetype lineage (the site's network): one column per p, one box per
     archetype listing its top candidates, bordered in its lineage color. Links
     are shaded by the chosen similarity in four equal bins; solid = the
-    Hungarian p to p+1 match, dashed = other pairs at or above 0.25."""
+    linear-sum-assignment p to p+1 match, dashed = other pairs at or above 0.25."""
     lin = site.lineage(year)
     ps = [p for p in lin["ps"] if p <= p_max]
     nodes = lin["nodes"]

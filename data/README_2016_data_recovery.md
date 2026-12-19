@@ -1,5 +1,20 @@
 # 2016 senatorial data — recovery attempt & why the gap persists
 
+> **Resolved 2026-12-18.** The complete feed was not on any public archive, but the
+> adviser's archive held it: `results_nle2016_05122016_1545.zip`, downloaded on
+> 2016-05-28 from the raw-file server described in section 1 below
+> (`http://168.63.241.64/rawfiles/may12/`). It has 90,357 senator precincts and is
+> now the source of `2016_senators_complete.csv` (see `data/README.md`).
+>
+> **Everything below describes the older 2016 dataset** and is kept only as the
+> record of the public-archive search. It was written on 2026-09-21, when the repo
+> held the election-night release of the feed (`results_nle2016_05092016_1950.txt`,
+> 22,986 precincts, about 25%) and the 12 May 15:45 feed was known only from
+> NAMFREL's presidential file. Statements such as "the in-repo data covers ~25%",
+> "both sources are gone" and the 96% ceiling refer to that state. For the dataset
+> in use, its coverage (97.2% of local precincts) and where its gap is, read
+> `data/README.md` and notebook 01, section 7.
+
 **Investigation date:** 2026-09-21. See `data/README.md` (section
 *"2016 — `elections/results_nle2016_05092016_1950.txt`"*) for the current in-repo
 2016 dataset and pipeline. This file documents a dedicated hunt for the **complete**

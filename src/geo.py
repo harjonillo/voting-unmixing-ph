@@ -362,6 +362,37 @@ def _weighted_regroup(
     )
 
 
+# The 2016 Project of Precincts names eleven cities by district ("QUEZON CITY, 1ST
+# DISTRICT", "ISLAND GARDEN CITY OF SAMAL, BABAK DISTRICT"); the boundaries have
+# one polygon per city.
+_DISTRICT_SUFFIX = re.compile(r",\s*[A-Z0-9]+ DISTRICT$")
+
+
+def _merge_city_districts(agg: pd.DataFrame) -> pd.DataFrame:
+    """Dissolve district-named rows into one row per city (precinct-weighted
+    mean), together with any row already carrying the plain city name in the
+    same canonical province. Other rows are returned untouched. Needs
+    ``PROV_KEY``."""
+    city = agg["CITY_MUNICIPALITY"].astype(str).str.replace(
+        _DISTRICT_SUFFIX, "", regex=True
+    )
+    split = city != agg["CITY_MUNICIPALITY"].astype(str)
+    if not split.any():
+        return agg
+    key = list(zip(agg["PROV_KEY"], city))
+    in_split_city = pd.Series(key, index=agg.index).isin(
+        set(k for k, s in zip(key, split) if s)
+    )
+    part = agg[in_split_city].copy()
+    part["CITY_MUNICIPALITY"] = city[in_split_city]
+    merged = _weighted_regroup(part, ["PROV_KEY", "CITY_MUNICIPALITY"])
+    first = part.groupby(["PROV_KEY", "CITY_MUNICIPALITY"], observed=True)[
+        ["REGION", "PROVINCE"]
+    ].first()
+    merged = merged.join(first, on=["PROV_KEY", "CITY_MUNICIPALITY"])
+    return pd.concat([agg[~in_split_city], merged], ignore_index=True)
+
+
 def join_municipalities(
     agg: pd.DataFrame, municipalities: gpd.GeoDataFrame
 ) -> Tuple[gpd.GeoDataFrame, float, pd.DataFrame]:
@@ -370,7 +401,8 @@ def join_municipalities(
     Matching is exact on (canonical province, municipality-name variant).
     COMELEC lists the City of Manila as its legislative districts
     (Tondo, Binondo, ...); these are dissolved into one MANILA row
-    (precinct-weighted mean) before matching.
+    (precinct-weighted mean) before matching. Cities the 2016 data names by
+    district are dissolved into one row per city the same way.
 
     Parameters
     ----------
@@ -411,6 +443,7 @@ def join_municipalities(
         manila["REGION"] = agg.loc[is_manila, "REGION"].iloc[0]
         manila["CITY_MUNICIPALITY"] = "MANILA"
         agg = pd.concat([agg[~is_manila], manila], ignore_index=True)
+    agg = _merge_city_districts(agg)
 
     match_idx = []
     for _, row in agg.iterrows():

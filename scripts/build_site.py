@@ -426,7 +426,7 @@ def tab_compare() -> Section:
                     Div(
                         Span("Link style", cls="legend-lead"),
                         legend_item(
-                            line_swatch("#3a3936", 1.5), "Matched p → p+1 (Hungarian)"
+                            line_swatch("#3a3936", 1.5), "Matched p → p+1 (linear sum assignment)"
                         ),
                         legend_item(
                             line_swatch("#3a3936", 1.5, "5 4"),

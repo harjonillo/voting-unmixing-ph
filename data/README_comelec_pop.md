@@ -56,15 +56,29 @@ those.
 | year | COMELEC clustered precincts | source of that count | ours with returns | % | COMELEC voters who voted | ours | % |
 |---|---|---|---|---|---|---|---|
 | 2013 | 77,829 | GMA News, 23 May 2013 (quoted under Known gaps); no COMELEC source found | 59,679 | 76.7 | 40,214,324 | 31,571,616 | 78.5 |
-| 2016 | 92,509 | POP page; equals the sum of the turnout table | 22,986 | 24.8 | 44,549,848 | 11,354,508 | 25.5 |
+| 2016 | 92,509 | POP page; equals the sum of the turnout table | 89,945 | 97.2 | 44,549,848 | 43,465,830 | 97.6 |
 | 2019 | 85,776 | POP PDFs (the turnout statistics count 85,769) | 85,114 | 99.2 | 46,937,139 | 46,665,678 | 99.4 |
 | 2022 | 106,174 | POP PDFs; equals the turnout statistics | 105,033 | 98.9 | 55,290,821 | 54,726,921 | 99.0 |
 | 2025 | 93,287 | POP PDFs; equals the turnout statistics | 92,487 | 99.1 | 57,070,411 | 56,692,639 | 99.3 |
 
 "Ours with returns" = rows with a place and at least one senatorial vote, excluding
 overseas and local absentee. For 2013 and 2016 "voters who voted" in our files is
-the column stored as `information.numberOfRegisteredVoters` (it is mislabelled; see
-notebook 01, section 9).
+the single voter-count column: `information.numberOfActuallyVoters` in 2016, and in
+2013 the column still stored as `information.numberOfRegisteredVoters` (mislabelled;
+see "The voter-count column" in `data/README.md`).
+
+**2016 by province.** The 2016 POP has no usable precinct ids for a
+precinct-by-precinct match in the district-split cities, so the 2016 gap is located
+by province instead, against the turnout table
+(`?r=2016NLE/Statistics/VotersTurnout2016NLE`, posted 17 October 2016; one row per
+province and one for Metro Manila). The table is saved as
+`data/elections/2016_comelec_turnout_by_province.csv` (committed; columns `region`,
+`province`, `clustered_precincts`, `registered_voters`, `voters_who_voted`; 82 rows
+summing to 92,509 / 54,363,844 / 44,549,848; copied from the page on 2026-12-19,
+with `C E B U` written as `CEBU` and the region names shortened to ours). Of the
+2,564 missing precincts, 752 are in ARMM (20.1% of its precincts) and 392 in Caraga
+(14.7%); twelve provinces are complete, and in those our voter count sums to
+COMELEC's exactly. Notebook 01, section 7.
 
 Precinct-by-precinct match with the POP PDFs:
 

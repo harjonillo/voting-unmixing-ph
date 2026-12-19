@@ -213,8 +213,9 @@ def main() -> None:
             # Big cities split into legislative districts (e.g. QUEZON CITY, 1ST
             # DISTRICT -> '7404-1') share one city code; their POP cluster numbers
             # overlap across districts, so the city+cluster key is not unique for
-            # them. None of these appear in the (partial) 2016 feed, so the
-            # ambiguity is harmless — the rows are kept best-effort and deduped.
+            # them. The rows are kept best-effort and deduped, so for these cities
+            # the city is right but the district and barangay of an id are not
+            # reliable (the full 2016 feed has 6,807 such precincts; data/README.md).
             tasks.append((code, m_url, m_key, name, clean(mname)))
     print(f"municipalities: {len(tasks)}")
 

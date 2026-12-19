@@ -181,7 +181,7 @@ Plotly charts inside the pane resize with the pane, not the window. Keep `respon
 
 Same header, sidebar and card style as Overview. The sidebar drops Top N and shows sweep facts instead: p range, trials per p, HySime k.
 
-Data in the mockup: the distinctness values and order-sensitivity box stats are real (`data/distinctness/2025.json`, `data/order_sensitivity/2025.json`), and so are the p = 5 loadings with SDs. I recomputed the lineage from the sweep's mean loadings (full-cosine Hungarian match p → p+1, plus the extra child linked to its closest parent), so it may differ slightly from the baked `lineage/2025.json`.
+Data in the mockup: the distinctness values and order-sensitivity box stats are real (`data/distinctness/2025.json`, `data/order_sensitivity/2025.json`), and so are the p = 5 loadings with SDs. I recomputed the lineage from the sweep's mean loadings (full-cosine linear-sum-assignment match p → p+1, plus the extra child linked to its closest parent), so it may differ slightly from the baked `lineage/2025.json`.
 
 ### Controls (top of tab)
 
@@ -193,7 +193,7 @@ Similarity metric (select), Column distance (Min / Mean segmented). These drive 
 - Nodes are fixed-width boxes (132px) with a 1.5px border in the archetype color, white fill, 6px radius. Line 1: top candidate in semibold plus a mono tag (`A1`, or `new`). Line 2: the next candidates joined with ` · `, muted.
 - Links are cubic Béziers from the right middle of the source box to the left middle of the target box:
   - all links 1.5px; shade = similarity in four equal bins (light to dark): `#cfcec8`, `#9b9a94`, `#5f5e5a`, `#0b0b0b`. A "Shade range" toggle picks the span: fixed 0 to 1, or adjusted to the metric's min and max over the drawn links of the year (default)
-  - matched (Hungarian p → p+1): solid
+  - matched (linear sum assignment p → p+1): solid
   - not matched: dashed `5 4`; hidden below 0.25
 - Similarity labels on matched and split links only: mono, small, white background.
 - **Color by lineage, anchored to the Overview run.** Match the sweep's archetypes at p = k (HySime k) to the main run's archetypes, give them the main run's colors, then propagate along matched links backwards to p = 2 and forwards to p_max. A node with no counterpart at p = k takes the next free slot (7th slot `#993955`). Past 8 slots, fold extra nodes into a neutral gray. This needs a small addition to the bake: a `color_slot` per lineage node.

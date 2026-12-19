@@ -31,7 +31,7 @@ def match_endmembers(
         Distance metric passed to ``scipy.spatial.distance.cdist``
         (default 'euclidean').
     algo : {'linear_sum', 'min'}, optional
-        'linear_sum' (default) solves the Hungarian assignment problem,
+        'linear_sum' (default) solves the linear sum assignment problem,
         guaranteeing a one-to-one matching; 'min' greedily takes each
         true endmember's nearest extracted one (may reuse columns).
 

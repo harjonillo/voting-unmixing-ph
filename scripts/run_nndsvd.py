@@ -4,7 +4,7 @@ The NMF sweep (``run_sweep.py --method nmf``) varies a random initialization
 across trials. NNDSVD initializes from the data's SVD instead, so there is a
 single seed-independent result per p; this script computes it for every p the
 NMF sweep has and aligns its archetypes to the sweep's consensus loadings
-(Hungarian match on cosine similarity to loadings_mean.csv), so archetype k
+(linear-sum-assignment match on cosine similarity to loadings_mean.csv), so archetype k
 means the same thing in both. Writes, under <processed_path>/nmf/sweep/p{p}/:
 
     nndsvd_loadings.csv   (L, p) loadings, columns aligned to loadings_mean

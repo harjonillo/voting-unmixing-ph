@@ -13,6 +13,7 @@ data/*
 data/elections/*
 !data/elections/coalitions_2013-2025.csv
 !data/elections/areas_of_concern_2013-2025.csv
+!data/elections/2016_comelec_turnout_by_province.csv
 
 # ...but the static-site build needs these two trees committed so the GitHub
 # Pages build can bake them. Re-included here, then the heavy files the build

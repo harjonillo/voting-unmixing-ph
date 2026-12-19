@@ -4,7 +4,8 @@ permutation of cluster labels across runs.
 
 `match_to_reference` is the similarity-based counterpart of the older
 `match_endmembers` in tools.py (which uses scipy.spatial.distance.cdist).
-Both solve the same Hungarian-assignment problem. The similarity driving the
+Both solve the same linear sum assignment problem with scipy's
+`linear_sum_assignment` (a modified Jonker-Volgenant algorithm). The similarity driving the
 assignment is pluggable (see `similarity_matrix`): cosine and Spearman on the
 full loading columns, plus the top-weighted rank metrics prototyped in
 notebook 08 — rank-biased overlap, weighted Kendall tau, and top-k Jaccard —
@@ -309,7 +310,7 @@ def match_to_reference(
     similarity: Union[str, Callable[[np.ndarray, np.ndarray], np.ndarray]] = "cosine",
 ) -> Tuple[np.ndarray, np.ndarray]:
     """
-    Hungarian alignment of `M_other` columns to `M_ref` columns by column similarity.
+    Linear-sum-assignment alignment of `M_other` columns to `M_ref` columns by column similarity.
 
     Parameters
     ----------
@@ -340,8 +341,8 @@ def archetype_lineage(loadings_by_p: Dict[int, np.ndarray]) -> List[dict]:
     """
     Trace how archetypes split as the endmember count p increases.
 
-    For each consecutive pair (p, p+1), the p+1 columns are Hungarian-matched
-    to the p columns by cosine similarity; the one leftover column in p+1 is
+    For each consecutive pair (p, p+1), the p+1 columns are matched to the p
+    columns by linear sum assignment on cosine similarity; the one leftover column in p+1 is
     linked to its most similar parent and flagged as the "split" child.
 
     Parameters
@@ -397,7 +398,7 @@ def relabel_to_reference(
 ) -> np.ndarray:
     """Permute cluster labels so `other` overlaps `ref` as much as possible.
 
-    Hungarian assignment on the label-overlap (contingency) matrix; requires
+    Linear sum assignment on the label-overlap (contingency) matrix; requires
     both labelings to use the same number of clusters.
 
     Parameters
@@ -444,7 +445,7 @@ def relabel_density_to_reference(
     Returns
     -------
     relabeled : ndarray of int, shape (N,)
-        `other` with non-noise labels Hungarian-aligned to `ref` on the
+        `other` with non-noise labels aligned to `ref` by linear sum assignment on the
         overlap matrix. Noise stays -1; extra clusters with no reference
         match get fresh labels ``>= n_ref_clusters``.
     """
