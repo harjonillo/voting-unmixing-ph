@@ -62,6 +62,12 @@ PROVINCE_ALIASES = {
     "SPECIAL GEOGRAPHIC AREA": "COTABATO",
     # nullified 2008, merged back into Maguindanao
     "SHARIFF KABUNSUAN": "MAGUINDANAO",
+    # 2013, 2016 and 2019 write three provinces with their old name in
+    # parentheses: "SAMAR (WESTERN SAMAR)", "DAVAO (DAVAO DEL NORTE)",
+    # "COTABATO (NORTH COT.)"
+    "SAMAR WESTERN SAMAR": "SAMAR",
+    "DAVAO DAVAO DEL NORTE": "DAVAO DEL NORTE",
+    "COTABATO NORTH COT": "COTABATO",
 }
 
 # NCR is one "province" in shapefiles but several districts in COMELEC data.
@@ -214,6 +220,8 @@ MUNI_ALIASES = {
     "CORDOVA": "CORDOBA",  # GADM spelling
     "PINAMUNGAJAN": "PINAMUNGAHAN",  # GADM spelling
     "ISLAND GARDEN CITY OF SAMAL": "SAMAL",
+    "DATU ABDULLAH SANGKI": "DATU ABDULLAH SANKI",  # GADM spelling
+    "TAGOLOAN": "TAGOLOAN II",  # Lanao del Sur's Tagoloan in GADM
 }
 
 # data province key (compact) does not always equal GADM NAME_1 (compact)
@@ -244,8 +252,6 @@ def _muni_variants(name: str) -> List[str]:
     # drop parentheticals (old names): "SAN JUAN (LAPOG)" -> "SAN JUAN"
     base = " ".join(re.sub(r"\(.*?\)", " ", str(name)).split())
     candidates = {n, normalize_name(base)}
-    if n in MUNI_ALIASES:
-        candidates.add(MUNI_ALIASES[n])
     _contractions = {v: k for k, v in _MUNI_WORD_EXPANSIONS.items()}
     for c in list(candidates):
         candidates.add(" ".join(_MUNI_WORD_EXPANSIONS.get(w, w) for w in c.split()))
@@ -261,7 +267,16 @@ def _muni_variants(name: str) -> List[str]:
                 variants.append(c[: -len(suf)].strip())
         if not c.endswith(" CITY"):
             variants.append(f"{c} CITY")
-    return variants
+    # Aliases are tried after every spelling of the name itself, so a town that
+    # exists under its own name in the province (Tagoloan, Lanao del Norte) is
+    # never sent to its namesake's alias. They are looked up for every variant,
+    # so "CALOOCAN CITY" and "AMAI MANABILANG (BUMBARAN)" find theirs too.
+    aliased = []
+    for v in variants:
+        a = MUNI_ALIASES.get(v)
+        if a is not None:
+            aliased += [a, f"{a} CITY"]
+    return variants + aliased
 
 
 def join_provinces(
@@ -393,6 +408,9 @@ def _merge_city_districts(agg: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([agg[~in_split_city], merged], ignore_index=True)
 
 
+_MANILA_PROVINCES = {"NCR MANILA", "NATIONAL CAPITAL REGION MANILA"}
+
+
 def join_municipalities(
     agg: pd.DataFrame, municipalities: gpd.GeoDataFrame
 ) -> Tuple[gpd.GeoDataFrame, float, pd.DataFrame]:
@@ -436,10 +454,11 @@ def join_municipalities(
         canonical_province(p, r) for p, r in zip(agg["PROVINCE"], agg["REGION"])
     ]
     # Manila districts -> one city
-    is_manila = agg["PROVINCE"].astype(str).str.upper().str.strip() == "NCR - MANILA"
+    # ("NCR - MANILA" in 2022/2025, "NATIONAL CAPITAL REGION - MANILA" before)
+    is_manila = agg["PROVINCE"].map(normalize_name).isin(_MANILA_PROVINCES)
     if is_manila.any():
         manila = _weighted_regroup(agg[is_manila], ["PROV_KEY"])
-        manila["PROVINCE"] = "NCR - MANILA"
+        manila["PROVINCE"] = agg.loc[is_manila, "PROVINCE"].iloc[0]
         manila["REGION"] = agg.loc[is_manila, "REGION"].iloc[0]
         manila["CITY_MUNICIPALITY"] = "MANILA"
         agg = pd.concat([agg[~is_manila], manila], ignore_index=True)

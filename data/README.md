@@ -333,12 +333,17 @@ Limits of these place names:
   are right, but its province and region are attached by municipality name, so
   same-named places get the wrong province (Santa Ana, Manila is listed under
   Cagayan).
-- **Municipal map.** 5,819 of the 89,946 local precincts (6.5%) are in units that
-  do not join the municipal boundaries, mainly Caloocan, the Manila districts and
-  towns in provinces written with a parenthesis (`SAMAR (WESTERN SAMAR)`). The same
-  units fail to join in 2013 and 2019 (6.4% of their precincts each). Without the
-  district merge the 2016 figure would be 12.9%. Region and province maps are not
-  affected.
+- **Municipal map.** 106 of the 89,945 local precincts with returns (0.1%) are in
+  towns that have no polygon in the boundary file (Tabuan-Lasa, Datu Salibo, Omar,
+  Hadji Muhtamad, Shariff Saydona Mustapha, Datu Hoffer Ampatuan, Kalayaan), as in
+  every other year (0.05% to 0.25%). Until 2026-12-19 the figure was 6.5%, and 6.4%
+  to 6.6% in 2013 and 2019: Caloocan, the Manila districts and the three provinces
+  these files write with a parenthesis (`SAMAR (WESTERN SAMAR)`,
+  `DAVAO (DAVAO DEL NORTE)`, `COTABATO (NORTH COT.)`) did not join. Those three
+  provinces were also blank on the 2013, 2016 and 2019 province maps and missing
+  from their region shapes. Fixed in `src/geo.py` (province aliases, Manila
+  districts under either spelling of the NCR province, town aliases tried for
+  every spelling); nothing upstream of the map join changed.
 
 ### `2016_senators_complete.csv` and the runs
 - **CSV** (`data/elections/2016_senators_complete.csv`, 90,357 precincts × 50
