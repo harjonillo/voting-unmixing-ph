@@ -47,9 +47,9 @@ What it writes under ``--out`` (default ``site/data``)::
     vote_sum/[{nmf,vca}/]...           the same tree again for vote-sum
                                        normalization (the sidebar's
                                        normalization switch; NORMS). The top
-                                       level holds per-ballot runs, which
-                                       2013 lacks (no verified ballot count):
-                                       it exists only under vote_sum/.
+                                       level holds per-ballot runs (every
+                                       year since 2026-12-19, when 2013
+                                       got its own).
 
 Aggregation, matching and geo-join all go through the shared library
 (``src.aggregation``, ``src.geo``, ``src.unmixing.matching``), so the baked
@@ -77,8 +77,7 @@ configs/config_{year}.ini; rerun them after changing a year's data or its
 NMF and VCA counterparts come from the same scripts with ``--method nmf`` /
 ``--method vca`` (outputs under data/processed/<year>/{nmf,vca}/,
 data/distinctness/{nmf,vca}/, data/order_sensitivity/{nmf,vca}/), and vote-sum counterparts with
-``--normalization vote_sum`` (one more vote_sum/ level above nmf/; 2013
-defaults to vote_sum in its config). The NMF loadings bars also overlay the
+``--normalization vote_sum`` (one more vote_sum/ level above nmf/). The NMF loadings bars also overlay the
 deterministic NNDSVD-initialized run when ``scripts/run_nndsvd.py`` has
 written it next to the NMF sweep (optional; skipped silently otherwise).
 
@@ -130,6 +129,7 @@ from src.geo import (
     load_municipalities,
     load_provinces,
 )
+from src.theme import ARCH_PALETTE, DIVERGING_RAMP, SEQUENTIAL_RAMP
 from src.unmixing import METHODS
 from src.unmixing.matching import (
     archetype_lineage,
@@ -157,8 +157,7 @@ VALUE_KINDS = ["Archetype abundance", "Dominant archetype", "Turnout"]
 WEIGHTINGS = [True, False]  # weighted by the normalization denominator / plain mean
 # Normalization families the sidebar switches between. "ballot" = each year's
 # config normalization when it divides by a ballot count (valid_ballots 2019/2022,
-# actual_voters 2016/2025); "vote_sum" = the --normalization vote_sum runs (the
-# only runs 2013 has). Units of every quantity under each: notebook 14.
+# actual_voters 2013/2016/2025); "vote_sum" = the --normalization vote_sum runs. Units of every quantity under each: notebook 14.
 NORMS = {
     "ballot": {"label": "Per ballot", "subdir": ""},
     "vote_sum": {"label": "Per vote", "subdir": "vote_sum"},
@@ -461,24 +460,7 @@ def dump_json(obj, path: Path) -> int:
 # ---------------------------------------------------------------------------
 
 
-# Fixed archetype palette: slot i = Archetype i of the main run, never cycled
-# (the front-end falls back to a neutral gray past the last slot). The 7th slot
-# is for sweep archetypes with no counterpart in the main run (see
-# lineage_color_slots). Blue, tomato, shamrock, orange first (p <= 4, the
-# common views): shamrock is the green that stays apart from the other three
-# under simulated deutan vision; olive, the weakest match against tomato, comes
-# last. Three slots (orange, olive, tomato) are under 3:1 on white, so every
-# colored mark carries a label.
-ARCH_PALETTE = [
-    "#3c73e1", "#fe654f", "#169873", "#ffae03", "#6b4b3e", "#9ebd6e", "#993955",
-]  # fmt: skip
-# Sequential ramp (light -> dark) for the abundance and turnout maps.
-SEQUENTIAL_RAMP = [
-    "#e8f1fc", "#cde2fb", "#9ec5f4", "#6da7ec",
-    "#3987e5", "#256abf", "#184f95", "#0d366b",
-]  # fmt: skip
-# Diverging ramp (negative -> zero -> positive) for summed-loading tables.
-DIVERGING_RAMP = ["#a3302f", "#f0efec", "#184f95"]
+# The palettes live in src/theme.py, shared with the notebook figures.
 
 
 def theme_payload() -> dict:
@@ -752,7 +734,7 @@ def build_lineage(
 def norm_config(year: str, norm: str):
     """The year's config for one normalization family, or None if the year has
     no run of that family: "ballot" needs the config's own normalization to be
-    per-ballot (2013's isn't); "vote_sum" overrides it."""
+    per-ballot (every year's is, since 2026-12-19); "vote_sum" overrides it."""
     cfg = load_config(REPO_ROOT / "configs" / f"config_{year}.ini")
     if norm == "ballot":
         return cfg if normalization(cfg) in PER_BALLOT_NORMALIZATIONS else None

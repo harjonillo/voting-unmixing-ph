@@ -71,8 +71,6 @@ from src.data.preprocessing import NORMALIZATIONS, preprocess_from_config
 from src.projection import density, load_or_extract, load_or_fit_umap, load_or_vca
 
 YEARS = ["2025", "2022", "2019", "2016", "2013"]
-# per-ballot runs need a ballot count, which 2013 lacks (vote_sum only)
-PER_BALLOT_YEARS = ["2025", "2022", "2019", "2016"]
 METHODS = ["VCA", "MVSA", "NMF"]
 SIG = 4  # significant digits of the stored coordinates
 
@@ -158,8 +156,7 @@ def bake_year(year: str, ps: list[int], bins: int, pair_bins: int,
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--years", nargs="+", default=None,
-                    help="default: every year the normalization has (per ballot: "
-                    f"{', '.join(PER_BALLOT_YEARS)}; vote_sum: all)")
+                    help="default: every year")
     ap.add_argument("--p-min", type=int, default=2)
     ap.add_argument("--p-max", type=int, default=7)
     ap.add_argument("--bins", type=int, default=512, help="density grid per axis")
@@ -177,7 +174,7 @@ def main() -> None:
     ap.add_argument("--out", type=Path, default=REPO_ROOT / "data")
     args = ap.parse_args()
 
-    years = args.years or (YEARS if args.normalization == "vote_sum" else PER_BALLOT_YEARS)
+    years = args.years or YEARS
     ps = list(range(args.p_min, args.p_max + 1))
     for year in years:
         payload = bake_year(year, ps, args.bins, args.pair_bins, args.normalization,

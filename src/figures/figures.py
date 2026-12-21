@@ -238,7 +238,7 @@ def plot_archetype_weights(
         )
         ax.set_title(f"Archetype {i}", fontsize=15)
         if seat_line is not None and seat_line <= top_n:
-            ax.axhline(y=seat_line - 0.5, color="r", linestyle="--", linewidth=1)
+            ax.axhline(y=seat_line - 0.5, color="C1", linestyle="--", linewidth=1)
 
     title = f"Candidate weights per archetype"
     if year:

@@ -14,6 +14,15 @@ as committed below). Rebuild it as follows.
 > ballot and per vote); the election-night results are kept in
 > `backup_2016_electionnight_20261218/`. The notebooks were re-executed on 2026-12-19.
 
+> **2013 switched to per ballot on 2026-12-19.** The 2013 workbook's one voter count
+> is the number of voters who voted ("The voter-count column" below), so it is now
+> stored as `information.numberOfActuallyVoters` and `config_2013.ini` uses
+> `normalization = actual_voters`. Per-ballot main runs, sweeps (MVSA, NMF, VCA), the
+> NNDSVD run, the bakes and the site data were added for 2013; its per-vote runs were
+> not rerun and stay under `processed/2013/vote_sum/`. Every year now has both
+> normalizations. Main run (MVSA, per ballot, `n_archetypes = 4`): 25 candidates ×
+> 59,670 precincts, HySime `kf = 5`, RMSE 0.057.
+
 One file per election, `elections/<year>_senators_complete.csv`: one row per clustered
 precinct, one column per senatorial candidate. The facts below are computed in
 **`notebooks/01_data_overview.ipynb`** (section numbers in brackets) and, for the
@@ -25,7 +34,7 @@ where they disagree with this section, this section is right.
 
 | year | source | size columns in the file |
 |---|---|---|
-| 2013 | COMELEC workbook of electronically transmitted results, 17 regional sheets (`2013_per_precincts_senators.xls`, outside the repo) → `scripts/prepare_2013_csv.py` | one voter count, stored as `information.numberOfRegisteredVoters` but it is voters who voted (five indirect checks, §8; see "The voter-count column" below) |
+| 2013 | NAMFREL's per-precinct workbook of the electronically transmitted returns (the transparency-server feed), 17 regional sheets (`2013_per_precincts_senators.xls`, outside the repo; source under Provenance) → `scripts/prepare_2013_csv.py` | one voter count, stored as `information.numberOfRegisteredVoters` but it is voters who voted (five indirect checks, §8; see "The voter-count column" below) |
 | 2016 | transparency-server feed as of 2016-05-12 15:45, republished by NAMFREL (`results_nle2016_05122016_1545.txt`, outside the repo) → `scripts/prepare_2016_csv.py`; place names from COMELEC's 2016 Project of Precincts (`scripts/scrape_2016_pop.py`) | one voter count = voters who voted, `information.numberOfActuallyVoters` (exact match with two sources, §7) |
 | 2019 | COMELEC results-website files, from the GitHub archive `aahilario/nle2019-raw` (branch `nle2019`) | registered voters, voters who voted, valid ballots, over- and under-votes |
 | 2022 | same archive, branch `nle2022` | same as 2019 |
@@ -81,7 +90,10 @@ voted in the turnout statistics.
   78,166 ERs" on 16 May
   ([GMA News, 16 May 2013](https://www.gmanetwork.com/news/topstories/nation/308678/ppcrv-asks-comelec-for-manually-uploaded-data/story/)) against our 59,679 with returns. They are
   **not** empty placeholder rows, as the 2013 notes below say. The 77,829 and 78,166
-  totals differ by 337, unexplained (notebook 01 §8).
+  totals differ by the 337 overseas precincts: NAMFREL's "Parallel Count (National)"
+  table gives 78,166 precincts in total, 337 of them in an "Overseas" column, and
+  its 17 regional counts equal our workbook's region by region (sum 77,829)
+  ([archived copy](https://web.archive.org/web/20160607112122/http://www.elections.org.ph/2013/results/National_counts.pdf); notebook 01 §8).
 - **2013, the missing returns were not expected on the transparency server.** The
   workbook is the transparency-server feed, and the returns that failed to transmit
   never entered that feed. They were uploaded at the canvassing centres instead:
@@ -130,8 +142,8 @@ voters who voted**, not registered voters. It is the per-ballot denominator
   Stored as `information.numberOfActuallyVoters` since 2026-12-05 (before that,
   wrongly, as `information.numberOfRegisteredVoters`).
 - **2013 (indirect, five checks).** The workbook's header is "Total Registered
-  Voters" and the CSV still stores it as `information.numberOfRegisteredVoters`.
-  No second per-precinct count exists for 2013, so there is no exact match. The
+  Voters". Stored as `information.numberOfActuallyVoters` since 2026-12-19 (before
+  that as `information.numberOfRegisteredVoters`). No second per-precinct count exists for 2013, so there is no exact match. The
   evidence: (1) the column is blank in 18,149 of the 18,151 rows without returns,
   although registered voters are known before the election; (2) its mean is 529 per
   precinct, against 516 official voters and 668 registered per precinct, and its
@@ -143,9 +155,12 @@ voters who voted**, not registered voters. It is the per-ballot denominator
   voters in each untransmitted precinct, above the 1,000 maximum, so the wrong
   label came with the feed.
 - **Not settled:** whether the count is voters or ballots cast (they cannot be told
-  apart in either file), and 2013 is still normalized per vote (`vote_sum`).
-  Switching 2013 to `actual_voters` means renaming the column in
-  `prepare_2013_csv.py` and rerunning the year.
+  apart in either file).
+- **2013 per-ballot runs (2026-12-19).** `config_2013.ini` is now
+  `normalization = actual_voters`, as for 2016. Eight precincts have votes but no
+  count; `preprocess` drops them from per-ballot runs only (59,670 precincts
+  against 59,678 per vote; same 25 candidates). The per-vote runs were not rerun
+  and stay under `processed/2013/vote_sum/`, so every year now has both.
 - Computed in notebook 01 §7 (2016) and §8 (2013).
 
 ### What is analysed (notebook 01 §3 to §6)
@@ -158,11 +173,14 @@ voters who voted**, not registered voters. It is the per-ballot denominator
   precinct, then a precinct needs at least 10 votes over the kept candidates. Since
   2026-12-01 the first step also covers 2013, whose precincts without returns are rows
   of zeros rather than blank rows (`src/data/preprocessing.py`).
+  A per-ballot run also drops a precinct that has votes but no ballot count; this
+  affects only 2013 (8 precincts), after the candidate filter, so the per-ballot and
+  per-vote runs of a year keep the same candidates.
 - **Result** (§6):
 
 | year | precincts listed → retrieved → kept | candidates on ballot → kept | votes kept | normalization (config) |
 |---|---|---|---|---|
-| 2013 | 77,830 → 59,679 → 59,678 | 33 → 25 | 97.5% | per vote (`vote_sum`) |
+| 2013 | 77,830 → 59,679 → 59,670 (59,678 per vote) | 33 → 25 | 97.5% | per ballot (`actual_voters`) since 2026-12-19; per-vote runs kept under `vote_sum/` |
 | 2016 | 89,946 → 89,945 → 89,943 (local; the file also lists 411 overseas) | 50 → 28 | 92.7% | per ballot (`actual_voters`) since 2026-12-05; per-vote runs kept under `vote_sum/` |
 | 2019 | 85,116 → 85,114 → 85,113 | 62 → 32 | 94.9% | per ballot (`valid_ballots`) |
 | 2022 | 105,033 → 105,033 → 105,033 | 64 → 34 | 92.6% | per ballot (`valid_ballots`) |
@@ -344,6 +362,8 @@ Limits of these place names:
   from their region shapes. Fixed in `src/geo.py` (province aliases, Manila
   districts under either spelling of the NCR province, town aliases tried for
   every spelling); nothing upstream of the map join changed.
+  Why the remaining towns have no polygon, and the planned replacement of the
+  boundary files: [`README_boundaries.md`](README_boundaries.md).
 
 ### `2016_senators_complete.csv` and the runs
 - **CSV** (`data/elections/2016_senators_complete.csv`, 90,357 precincts × 50
@@ -477,7 +497,7 @@ consume a 2013 dataset (reading the `.xls` needs `xlrd>=2.0.1`, now in
 
 - **CSV** (`data/elections/2013_senators_complete.csv`, 77,830 rows), built by
   `scripts/prepare_2013_csv.py`: columns `REGION, PROVINCE, CITY_MUNICIPALITY,
-  BARANGAY, CLUSTERED_PRECINCT, information.numberOfRegisteredVoters`, then 33
+  BARANGAY, CLUSTERED_PRECINCT, information.numberOfActuallyVoters`, then 33
   candidate columns prefixed `N. ` (so `candidate_label`'s `.`-split keeps names
   like `ENRILE, JUAN PONCE JR.(NPC)`). `REGION` canonicalized to the other
   years' scheme (`N.C.R.`→`NCR`, `Region IV - A`→`REGION IV-A`, …).

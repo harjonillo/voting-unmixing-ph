@@ -235,7 +235,7 @@ def plot_total_abundance_bars(
     xlabel_prefix: str = "c",
     show_sizes: bool = True,
     show_sems: bool = True,
-    color: str = "steelblue",
+    color: str = "C0",
 ) -> None:
     """Bar chart of per-cluster total abundance, one panel per entry in `panels`.
 
@@ -259,7 +259,7 @@ def plot_total_abundance_bars(
         Append each cluster's member count to its tick label.
     show_sems : bool, default True
         Draw SEM error bars when the panel provides them.
-    color : str, default 'steelblue'
+    color : str, default 'C0' (first color of the cycle)
         Bar color.
 
     Returns

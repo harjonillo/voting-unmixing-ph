@@ -140,9 +140,9 @@ text). The notebooks above call it and save each figure to
 - Normalization of the vote matrix is configurable
   (`[preprocessing] normalization`): `valid_ballots`, `actual_voters`,
   `vote_sum`, `row_max`, `none`. Per-ballot runs (2019/2022 `valid_ballots`,
-  2016/2025 `actual_voters`) give loadings in votes per ballot and abundances as
-  shares of ballots; `vote_sum` gives both as shares of votes and is what 2013
-  uses. `row_max` is not an exact
+  2013/2016/2025 `actual_voters`) give loadings in votes per ballot and abundances as
+  shares of ballots; `vote_sum` gives both as shares of votes. Every year has
+  both. `row_max` is not an exact
   linear mixing model (notebook 14) and is kept only to reproduce old runs.
   Every script takes `--normalization` to override the config; `vote_sum` runs
   are written to a `vote_sum/` subfolder, and the site switches between the two.

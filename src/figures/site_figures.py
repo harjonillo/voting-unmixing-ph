@@ -10,7 +10,7 @@ every p.
 
 Sizes follow journal conventions: figures are 3.5 in (one column) or 7.2 in
 (two columns) wide, text is 7 to 8 pt at that size, and ``save`` writes a vector
-PDF (embedded TrueType fonts) and a 600 dpi PNG.
+PDF (embedded TrueType fonts) and a 300 dpi PNG.
 
 Typical use in a notebook::
 
@@ -41,10 +41,16 @@ from matplotlib.patches import FancyBboxPatch, PathPatch, Patch
 from matplotlib.path import Path as MplPath
 
 from src.config import REPO_ROOT
+from src.theme import ARCH_PALETTE, DIVERGING_RAMP, SEQUENTIAL_RAMP
 
 SITE_DATA = REPO_ROOT / "site" / "data"
 FIG_ROOT = REPO_ROOT / "figures"
 YEARS = ["2013", "2016", "2019", "2022", "2025"]
+
+# The site's palettes (src/theme.py), for notebook figures that do not read the
+# baked manifest. `site_seq` and `site_div` are registered as colormap names.
+CATEGORICAL = list(ARCH_PALETTE)
+SAVE_DPI = 300
 
 # Page widths in inches (Elsevier: 90 mm and 190 mm).
 COL1, COL2 = 3.54, 7.48
@@ -76,31 +82,67 @@ UNITS = {
 }
 
 
-def use_paper_style() -> None:
-    """Matplotlib settings for print: small sans-serif text, light grid, no top
-    or right spines, fonts embedded as TrueType."""
+def _register_cmaps() -> None:
+    for name, colors in (("site_seq", SEQUENTIAL_RAMP), ("site_div", DIVERGING_RAMP)):
+        for nm, cs in ((name, colors), (name + "_r", colors[::-1])):
+            if nm not in mpl.colormaps:
+                mpl.colormaps.register(LinearSegmentedColormap.from_list(nm, cs))
+
+
+def _base_style() -> None:
+    """What every figure of the project shares: seaborn's whitegrid, the site's
+    categorical palette as the color cycle, the site's ink and grid colors, no
+    top or right spines, 300 dpi tight-bbox saves with embedded TrueType fonts."""
+    import seaborn as sns
+
+    _register_cmaps()
+    sns.set_style("whitegrid")
     mpl.rcParams.update({
         "font.family": "sans-serif",
         "font.sans-serif": ["Instrument Sans", "Helvetica Neue", "Helvetica", "Arial",
                             "DejaVu Sans"],
-        "font.size": 7, "axes.titlesize": 8, "axes.labelsize": 7,
-        "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "legend.fontsize": 6.5,
+        "axes.prop_cycle": mpl.cycler(color=CATEGORICAL),
+        "image.cmap": "site_seq",
         "axes.edgecolor": AXIS_LINE, "axes.labelcolor": INK_2, "text.color": INK,
-        "xtick.color": INK_MUTED, "ytick.color": INK_MUTED,
+        "axes.titlecolor": INK, "xtick.color": INK_MUTED, "ytick.color": INK_MUTED,
         "axes.linewidth": 0.6, "xtick.major.width": 0.6, "ytick.major.width": 0.6,
         "xtick.major.size": 2.5, "ytick.major.size": 2.5,
+        "xtick.bottom": True, "ytick.left": True,
         "axes.spines.top": False, "axes.spines.right": False,
         "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
-        "axes.axisbelow": True, "axes.titleweight": "regular", "axes.titlepad": 4,
-        "legend.frameon": False, "lines.linewidth": 1.2,
-        "figure.dpi": 110, "savefig.dpi": 600, "savefig.bbox": "tight",
-        "savefig.pad_inches": 0.02, "pdf.fonttype": 42, "ps.fonttype": 42,
+        "axes.axisbelow": True, "axes.titleweight": "regular",
+        "legend.frameon": False,
+        "savefig.dpi": SAVE_DPI, "savefig.bbox": "tight", "savefig.pad_inches": 0.04,
+        "pdf.fonttype": 42, "ps.fonttype": 42,
         "figure.facecolor": "white", "axes.facecolor": "white",
     })  # fmt: skip
 
 
+def use_notebook_style() -> None:
+    """The shared style at screen size, for a notebook's own figures."""
+    _base_style()
+    mpl.rcParams.update({
+        "font.size": 8.5, "axes.titlesize": 9, "axes.labelsize": 8.5,
+        "xtick.labelsize": 8, "ytick.labelsize": 8, "legend.fontsize": 8,
+        "figure.titlesize": 10, "axes.titlepad": 6, "lines.linewidth": 1.5,
+        "figure.dpi": 110,
+    })  # fmt: skip
+
+
+def use_paper_style() -> None:
+    """The shared style at print size (figures drawn at the journal's column
+    widths): small text, thinner lines."""
+    _base_style()
+    mpl.rcParams.update({
+        "font.size": 7, "axes.titlesize": 8, "axes.labelsize": 7,
+        "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "legend.fontsize": 6.5,
+        "figure.titlesize": 8, "axes.titlepad": 4, "lines.linewidth": 1.2,
+        "figure.dpi": 110,
+    })  # fmt: skip
+
+
 def save(fig, folder: str, name: str, show_path: bool = True) -> None:
-    """Write ``figures/<folder>/<name>.pdf`` and a 600 dpi ``.png``."""
+    """Write ``figures/<folder>/<name>.pdf`` and a 300 dpi ``.png``."""
     out = FIG_ROOT / folder
     out.mkdir(parents=True, exist_ok=True)
     for ext in ("pdf", "png"):
@@ -146,7 +188,7 @@ class Site:
     method : {'mvsa', 'nmf', 'vca'}
     norm : {'ballot', 'vote_sum'} or None
         Normalization family. ``None`` uses per ballot for every year that has
-        it and per vote otherwise (2013), which is what the site shows by
+        it and per vote otherwise (no such year since 2026-12-19), which is what the site shows by
         default.
     """
 

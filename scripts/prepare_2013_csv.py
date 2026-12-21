@@ -2,8 +2,10 @@
 
 The 2013 source (``2013_per_precincts_senators.xls``, a legacy OLE2 Excel file)
 is shaped differently from the other years' ``*_senators_complete.csv`` files:
-17 sheets (one per region), wide per-precinct rows, geography + Total Registered
-Voters + one column per candidate. This script concatenates the sheets and maps
+17 sheets (one per region), wide per-precinct rows, geography + a voter count
+headed "Total Registered Voters" + one column per candidate. That count is the
+number of voters who voted, not registered voters (data/README.md, "The
+voter-count column"), and is written as ``information.numberOfActuallyVoters``. This script concatenates the sheets and maps
 them onto the schema the pipeline expects, so ``configs/config_2013.ini`` can be
 run like any other year. See ``data/README.md`` for the full audit.
 
@@ -47,13 +49,17 @@ def build(src: Path, out: Path) -> None:
     out_df["CITY_MUNICIPALITY"] = df[geo[2]].astype("string").str.strip()
     out_df["BARANGAY"] = df[geo[3]].astype("string").str.strip()
     out_df["CLUSTERED_PRECINCT"] = df[geo[4]]
-    # Only registered voters are available (no valid-ballot/turnout counts).
-    # ~23% of rows are empty placeholder precincts (no votes AND no registration);
-    # 0-fill keeps them out of load_complete's any-NaN row drop, and the pipeline
-    # then drops them anyway via min_precinct_votes. Real precincts have complete
-    # registration. config_2013.ini normalizes by row_max, not this column.
+    # The workbook's one voter count. Its header says "Total Registered Voters",
+    # but it is the number of voters who voted (five checks, notebook 01 section
+    # 8), so it is stored under that name and is the per-ballot denominator
+    # (normalization = actual_voters). Until 2026-12-19 it was stored as
+    # information.numberOfRegisteredVoters.
+    # ~23% of rows are precincts whose returns were not transmitted (no votes and
+    # no count); 0-fill keeps them out of load_complete's any-NaN row drop, and
+    # preprocessing drops them. 8 precincts have votes but no count; per-ballot
+    # runs drop those too.
     rv = pd.to_numeric(df[trv], errors="coerce").fillna(0).astype(int)
-    out_df["information.numberOfRegisteredVoters"] = rv
+    out_df["information.numberOfActuallyVoters"] = rv
 
     # Prefix each candidate header with "N. " so preprocessing.candidate_label
     # (which strips up to the first ".") keeps names that contain a period

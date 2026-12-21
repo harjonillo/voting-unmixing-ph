@@ -198,6 +198,19 @@ def preprocess(
     precinct_totals = df[kept_candidates].sum(axis=1)
     kept_precincts = precinct_totals[precinct_totals >= min_precinct_votes].index
 
+    # A per-ballot run cannot use a precinct that has votes but no ballot count
+    # (8 precincts in 2013). They are dropped here, after the candidate filter,
+    # so every normalization of a year keeps the same candidates.
+    denom_col = {
+        "valid_ballots": "information.numberOfValidBallot",
+        "actual_voters": "information.numberOfActuallyVoters",
+    }.get(normalization)
+    if denom_col is not None:
+        has_count = df.loc[kept_precincts, denom_col] > 0
+        if verbose and not has_count.all():
+            print(f"Dropping {int((~has_count).sum())} precincts with no {denom_col}")
+        kept_precincts = kept_precincts[has_count.to_numpy()]
+
     if randomize_precinct_order:
         kept_precincts = np.random.permutation(kept_precincts)
 

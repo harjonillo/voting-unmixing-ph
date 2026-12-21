@@ -63,9 +63,9 @@ those.
 
 "Ours with returns" = rows with a place and at least one senatorial vote, excluding
 overseas and local absentee. For 2013 and 2016 "voters who voted" in our files is
-the single voter-count column: `information.numberOfActuallyVoters` in 2016, and in
-2013 the column still stored as `information.numberOfRegisteredVoters` (mislabelled;
-see "The voter-count column" in `data/README.md`).
+the single voter-count column, `information.numberOfActuallyVoters` (the 2013
+workbook heads it "Total Registered Voters"; see "The voter-count column" in
+`data/README.md`).
 
 **2016 by province.** The 2016 POP has no usable precinct ids for a
 precinct-by-precinct match in the district-split cities, so the 2016 gap is located
@@ -99,18 +99,29 @@ Precinct-by-precinct match with the POP PDFs:
   Comelec has reclustered 77,829 precincts, each accommodating 600 to 1,000 voters,
   in the last elections." ([GMA News, 23 May 2013](https://www.gmanetwork.com/news/topstories/nation/309756/18-000-pcos-machines-suffered-transmission-woes-brillantes/story/))
   Our workbook lists 77,830 rows with 77,829 distinct precinct codes, so it agrees.
-- **2013, a second total (unresolved).** The unofficial count used a larger total:
-  "59,528 of 78,166 ERs" ([GMA News, 16 May 2013](https://www.gmanetwork.com/news/topstories/nation/308678/ppcrv-asks-comelec-for-manually-uploaded-data/story/)).
-  Two other reports carry it: "There are 78,168 PCOS machines, equivalent to the
-  number of clustered precincts in the country."
-  ([Philstar, 6 Apr 2013](https://www.philstar.com/headlines/2013/04/06/927495/comelec-poll-preparations-almost-complete)) and "results from 78,166 local precincts"
-  ([Philstar opinion column, 3 Jul 2013](https://www.philstar.com/opinion/2013/07/03/960989/more-votes-voters-pasay-pre-empting-comelecs-alibi)). One election return per clustered
-  precinct means these count the same unit as the 77,829, 337 apart. No source read
-  explains the difference, and no published count of 2013 overseas or local absentee
-  precincts was found. Overseas precincts at the seven posts that voted by machine
-  are one possibility (at least 329 by our arithmetic), but the column calls the
-  78,166 "local". Quotes, arithmetic and sources are in notebook 01, section 8. We
-  keep 77,829 because it matches the workbook, which has no overseas rows.
+- **2013, a second total (resolved 2026-12-19).** The unofficial count used a larger
+  total: "59,528 of 78,166 ERs" ([GMA News, 16 May 2013](https://www.gmanetwork.com/news/topstories/nation/308678/ppcrv-asks-comelec-for-manually-uploaded-data/story/)).
+  The 337 extra are overseas precincts. NAMFREL's "Parallel Count (National)" table
+  (`http://www.elections.org.ph/2013/results/National_counts.pdf`, [archived 7 June 2016](https://web.archive.org/web/20160607112122/http://www.elections.org.ph/2013/results/National_counts.pdf)) has a row "Total # Precincts" with 78,166
+  nationally, one column per region and an "Overseas" column of 337. Its 17
+  regional counts are identical to the number of distinct precinct codes per region
+  in our workbook (sum 77,829), and its overseas column shows 0 precincts reported.
+  So 77,829 is the local total and the right denominator for our file, which has no
+  overseas rows. Two reports that call the larger total local are loose wording:
+  "78,168 PCOS machines, equivalent to the number of clustered precincts in the
+  country" ([Philstar, 6 Apr 2013](https://www.philstar.com/headlines/2013/04/06/927495/comelec-poll-preparations-almost-complete))
+  and "results from 78,166 local precincts"
+  ([Philstar opinion column, 3 Jul 2013](https://www.philstar.com/opinion/2013/07/03/960989/more-votes-voters-pasay-pre-empting-comelecs-alibi)).
+  The two-precinct difference in the first (78,168) is not explained.
+- **2016, larger totals in the news (partly resolved 2026-12-19).** Reports of the
+  unofficial count use 93,754 (Rappler, 18 May 2016) and 94,276 (Inquirer, 19 May
+  2016) clustered precincts, against our 92,509. The 93,754 is COMELEC's "ERs
+  Expected" on its results site, under the header "Global", on a site that lists
+  overseas voting as a region; so it is most likely 92,509 local plus 1,245
+  overseas precincts. That is an inference: no source gives the breakdown and no
+  official count of 2016 overseas precincts was found. Our file has 411 overseas
+  precincts whose numbering runs up to a total of 1,176 over 17 posts, which fits.
+  Nothing found explains the 94,276. Quotes and links: notebook 01, section 7.
 - **2019 POP vs statistics.** The POP PDFs list 85,776 precincts and the turnout
   statistics count 85,769 (7 fewer); not explained. Five precincts in our file are
   not in the POP. (The Ghostscript text of `NCRTHIRDDISTRICT_POP` has stray spaces

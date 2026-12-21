@@ -11,7 +11,7 @@ def plot_choropleth(
     gdf: gpd.GeoDataFrame,
     column: str,
     ax: Optional[Axes] = None,
-    cmap: str = "viridis",
+    cmap: Optional[str] = None,
     title: Optional[str] = None,
     legend_label: Optional[str] = None,
     missing_color: str = "#eeeeee",
@@ -30,7 +30,8 @@ def plot_choropleth(
         `missing_color`.
     ax : matplotlib.axes.Axes, optional
         Axes to draw on; a new figure is created when None.
-    cmap : str, default 'viridis'
+    cmap : str, optional (default: matplotlib's ``image.cmap``, the site's
+        sequential ramp under the project style)
         Matplotlib colormap name.
     title : str, optional
         Axes title.
@@ -51,7 +52,7 @@ def plot_choropleth(
     gdf.plot(
         column=column,
         ax=ax,
-        cmap=cmap,
+        cmap=cmap or plt.rcParams["image.cmap"],
         vmin=vmin,
         vmax=vmax,
         legend=True,
