@@ -752,8 +752,15 @@ def mvsa(
     #  3. Initialise M                                                    #
     # ------------------------------------------------------------------ #
     if M0 is None:
-        # VCA on the (spherised) projected data
-        Mvca, _, _, _, _, _ = vca(Y, Endmembers=p)
+        # VCA on the (spherised) projected data. Y here has p rows and lies in a
+        # (p-1)-dimensional affine set, so VCA's SNR estimate is degenerate (the
+        # p-dimensional projection keeps all the power, giving -inf) and its
+        # truncated SVD is asked for all p components. Both are expected: VCA
+        # then takes its projective-projection branch. Its messages are silenced.
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message="sparse_svds failed")
+            warnings.filterwarnings("ignore", message="SNR estimation")
+            Mvca, _, _, _, _, _ = vca(Y, Endmembers=p, verbose="off")
         M = Mvca.copy()  # (p, p)
         # Expand so initial Q = inv(M) is feasible
         Ym_col = np.mean(M, axis=1, keepdims=True)
